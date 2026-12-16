@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from "react";
 
+import RichTextEditor from "../components/editor/RichTextEditor";
+
+
 function ArticleEditingPage() {
   const [message, setMessage] = useState<string>("Добро пожаловать на страницу редактирования статьи!");
 
@@ -25,6 +28,8 @@ function ArticleEditingPage() {
         value={message} 
         onChange={handleMessageChange} 
         />
+
+        <RichTextEditor />
 
     </div>
   );

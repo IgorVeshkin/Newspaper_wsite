@@ -1,0 +1,93 @@
+.editor-container {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+}
+
+.editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid #d1d5db;
+    background: #f9fafb;
+}
+
+.editor-toolbar button {
+    padding: 7px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    background: white;
+    cursor: pointer;
+}
+
+.editor-toolbar button:hover {
+    background: #e5e7eb;
+}
+
+.editor-toolbar button.active {
+    background: #dbeafe;
+    border-color: #3b82f6;
+}
+
+.tiptap {
+    min-height: 350px;
+    padding: 20px;
+    outline: none;
+    line-height: 1.7;
+}
+
+.tiptap h1 {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.tiptap h2 {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.tiptap p {
+    margin: 12px 0;
+}
+
+.tiptap blockquote {
+    border-left: 4px solid #9ca3af;
+    padding-left: 16px;
+    color: #6b7280;
+}
+
+.tiptap ul,
+.tiptap ol {
+    padding-left: 24px;
+}
+
+.tiptap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 20px auto;
+    border-radius: 6px;
+}
+
+.tiptap img.ProseMirror-selectednode {
+    outline: 3px solid #3b82f6;
+}
+
+.tiptap p[style*="text-align: center"],
+.tiptap h1[style*="text-align: center"],
+.tiptap h2[style*="text-align: center"] {
+    text-align: center;
+}
+
+.tiptap p[style*="text-align: right"],
+.tiptap h1[style*="text-align: right"],
+.tiptap h2[style*="text-align: right"] {
+    text-align: right;
+}
+
+.tiptap p[style*="text-align: justify"] {
+    text-align: justify;
+}
