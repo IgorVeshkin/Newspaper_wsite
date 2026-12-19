@@ -25,11 +25,15 @@ import "./RichTextEditor.css";
 interface RichTextEditorProps {
     content?: object;
     onChange?: (content: object) => void;
+    onSave?: () => void;
+    onCancel?: () => void;
 }
 
 function RichTextEditor({
     content,
     onChange,
+    onSave,
+    onCancel
 }: RichTextEditorProps) {
 
     const editor = useEditor({
@@ -85,15 +89,6 @@ function RichTextEditor({
         // Позволяем повторно выбрать тот же файл
         event.target.value = "";
     };
-
-
-    const handleSave = () => {
-        alert("По нажатию на эту кнопку будет происходить сохранение статьи")
-    }
-
-    const handleCancel = () => {
-        alert("По нажатию на эту кнопку будет происходить отмена изменения содержимого статьи")
-    }
 
 
 
@@ -231,7 +226,7 @@ function RichTextEditor({
                     <button
                         type="button"
                         className="btn btn-light border-secondary border-opacity-50 text-black"
-                        onClick={handleCancel}
+                        onClick={onCancel}
                     >
                         Отмена
                     </button>
@@ -239,7 +234,7 @@ function RichTextEditor({
                     <button
                         type="button"
                         className="btn btn-primary"
-                        onClick={handleSave}
+                        onClick={onSave}
                     >
                         {/* <i className="bi bi-floppy me-1"></i> */}
                         Сохранить

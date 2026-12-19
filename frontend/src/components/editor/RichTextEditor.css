@@ -1,7 +1,10 @@
 .editor-container {
     width: 100%;
-    flex: 1;
-    
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+
     display: flex;
     flex-direction: column;
 
@@ -22,11 +25,12 @@
     flex-shrink: 0;
 }
 
-/* Only the editing area scrolls */
 .editor-content-wrapper {
-    flex: 1;
+    flex: 1 1 0;
     min-height: 0;
+    min-width: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 20px;
 }
 
@@ -56,8 +60,9 @@
 
 .tiptap {
     min-height: 350px;
-    flex: 1;
-    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0;
     outline: none;
     line-height: 1.7;
 }

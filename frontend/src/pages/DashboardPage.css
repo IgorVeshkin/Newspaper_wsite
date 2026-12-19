@@ -1,0 +1,42 @@
+
+.home-page {
+    width: 100%;
+}
+
+.article-card {
+    transition: box-shadow 0.2s ease;
+}
+
+.article-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07) !important;
+}
+
+.article-thumbnail {
+    width: 90px;
+    height: 75px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.home-page .card {
+    background-color: #FFFFFF;
+}
+
+.home-page h1 {
+    font-size: 1.8rem;
+}
+
+.home-page h3 {
+    font-size: 1.3rem;
+}
+
+@media (max-width: 768px) {
+    .article-thumbnail {
+        width: 65px;
+        height: 65px;
+    }
+
+    .article-card .card-body {
+        padding: 12px !important;
+    }
+}

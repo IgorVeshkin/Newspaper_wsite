@@ -4,7 +4,7 @@ import "./Sidebar.css";
 
 function Sidebar() {
     return (
-        <div className="bg-white left-sidebar sticky-top vh-100 d-flex flex-column">
+        <div className="bg-white sticky-top vh-100 d-flex flex-column">
             <div className="px-3">
                 <h2 className="px-3 mt-4">Мокшень Правда</h2>
 
@@ -24,7 +24,7 @@ function Sidebar() {
                         </NavLink>
                     </li>
 
-                    <li>
+                    {/* <li>
                         <button
                             className="btn text-start w-100 fw-medium font-size-nav-bar d-flex justify-content-between align-items-center"
                             type="button"
@@ -44,6 +44,21 @@ function Sidebar() {
                                 В данном блоке будут отображаться ссылки на последние n статей
                             </div>
                         </div>
+                    </li> */}
+
+
+                    <li>
+                        <NavLink
+                            to="/articles"
+                            className={({ isActive }) =>
+                                `btn text-start w-100 fw-medium font-size-nav-bar ${
+                                    isActive ? "" : ""
+                                }`
+                            }
+                        >
+                            <i className="bi bi-file-earmark-text me-2"></i>
+                            Статьи
+                        </NavLink>
                     </li>
 
                     <li>
@@ -62,6 +77,20 @@ function Sidebar() {
                             <span className="badge bg-secondary-subtle notification-count-text-color rounded-pill">
                                 2
                             </span>
+                        </NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink
+                            to="/dashboard"
+                            className={({ isActive }) =>
+                                `btn text-start w-100 fw-medium font-size-nav-bar ${
+                                    isActive ? "" : ""
+                                }`
+                            }
+                        >
+                            <i className="bi bi-grid me-2"></i>
+                            Панель управления
                         </NavLink>
                     </li>
 
