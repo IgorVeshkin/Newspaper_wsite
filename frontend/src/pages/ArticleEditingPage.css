@@ -1,0 +1,89 @@
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #F8F8FB;
+        }
+
+        .custom-blue-bg-color {
+            background-color: #EEF3FD;
+        }
+
+        .mt-9 {
+            margin-top: 9em;
+        }
+
+        .font-size-nav-bar {
+            font-size: 18px;
+        }
+
+        .notification-count-text-color {
+            color: #4A62C0;
+        }
+
+        .left-sidebar {
+            width: 20%; 
+            flex-shrink: 0;
+        }
+
+
+        /* Стрелка для раскрытия меню */
+        .arrow-icon {
+            transition: transform 0.2s ease-in-out;
+        }
+
+        /* Поворот стрелки */
+        [aria-expanded="true"] .arrow-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Жирность шрифта стрелки */
+        .icon-thick {
+            -webkit-text-stroke: 0.7px currentColor;
+        }
+
+        .right-main {
+            width: 80%; 
+            flex-shrink: 0;
+        }
+
+        .blue-icon {
+            color: #558CC0;
+        }
+
+        .custom-blue-bg-color-2 {
+            background-color: #558CC0;
+        }
+
+        .ms-custom {
+            margin-left: 2.25em;
+        }
+
+        .ms-custom-border {
+            margin-left: 1.15rem;
+            padding-left: 1.25rem; 
+        }
+
+        .product-item {
+            margin-top: 1rem;
+        }
+
+        .custom-gray-bg {
+            background-color: #FAFBFC;
+        }
+
+        .project-representatives-info-card {
+            flex: 1 1 calc(50% - 0.5rem); 
+            max-width: calc(50% - 0.5rem); 
+        }
+
+        .custom-blue-text-color {
+            color: #1F3DB5;
+        }
+
+        .custom-representive-card-p {
+            padding: 0.5rem 1rem 0.5rem 1rem;
+        }

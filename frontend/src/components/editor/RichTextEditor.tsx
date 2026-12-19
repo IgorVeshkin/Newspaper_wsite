@@ -44,7 +44,7 @@ function RichTextEditor({
             }),
         ],
 
-        content: content || "<p>Start writing...</p>",
+        content: content || "<p>Начинайте писать...</p>",
 
         onUpdate: ({ editor }) => {
             onChange?.(editor.getJSON());
@@ -85,6 +85,15 @@ function RichTextEditor({
         // Позволяем повторно выбрать тот же файл
         event.target.value = "";
     };
+
+
+    const handleSave = () => {
+        alert("По нажатию на эту кнопку будет происходить сохранение статьи")
+    }
+
+    const handleCancel = () => {
+        alert("По нажатию на эту кнопку будет происходить отмена изменения содержимого статьи")
+    }
 
 
 
@@ -215,9 +224,36 @@ function RichTextEditor({
                     <AlignJustify size={18} />
                 </button>
 
-            </div>
 
-            <EditorContent editor={editor} />
+                {/* Кнопки действий над статьей */}
+                <div className="ms-auto d-flex align-items-center gap-2">
+
+                    <button
+                        type="button"
+                        className="btn btn-light border-secondary border-opacity-50 text-black"
+                        onClick={handleCancel}
+                    >
+                        Отмена
+                    </button>
+
+                    <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleSave}
+                    >
+                        {/* <i className="bi bi-floppy me-1"></i> */}
+                        Сохранить
+                    </button>
+
+                </div>
+
+
+            </div>
+            
+            <div className="editor-content-wrapper">
+                <EditorContent editor={editor} />
+            </div>
+            
 
         </div>
     );

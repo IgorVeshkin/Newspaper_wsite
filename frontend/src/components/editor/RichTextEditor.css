@@ -1,5 +1,10 @@
 .editor-container {
     width: 100%;
+    flex: 1;
+    
+    display: flex;
+    flex-direction: column;
+
     border: 1px solid #d1d5db;
     border-radius: 8px;
     overflow: hidden;
@@ -13,27 +18,45 @@
     padding: 12px;
     border-bottom: 1px solid #d1d5db;
     background: #f9fafb;
+
+    flex-shrink: 0;
 }
 
-.editor-toolbar button {
+/* Only the editing area scrolls */
+.editor-content-wrapper {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.editor-toolbar > button {
     padding: 7px 12px;
     border: 1px solid #d1d5db;
     border-radius: 5px;
     background: white;
     cursor: pointer;
-}
+} 
 
-.editor-toolbar button:hover {
+.editor-toolbar > button:hover {
     background: #e5e7eb;
 }
 
-.editor-toolbar button.active {
+.editor-toolbar > button.active {
     background: #dbeafe;
     border-color: #3b82f6;
 }
 
+.editor-toolbar .edit-action-btn {
+    padding: 7px 12px;
+
+    border-radius: 5px;
+    cursor: pointer;
+}
+
 .tiptap {
     min-height: 350px;
+    flex: 1;
     padding: 20px;
     outline: none;
     line-height: 1.7;

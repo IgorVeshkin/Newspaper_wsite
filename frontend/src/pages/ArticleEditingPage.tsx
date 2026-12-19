@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 
 import RichTextEditor from "../components/editor/RichTextEditor";
 
+import "./ArticleEditingPage.css";
+
 
 function ArticleEditingPage() {
   const [message, setMessage] = useState<string>("Добро пожаловать на страницу редактирования статьи!");
@@ -20,18 +22,23 @@ function ArticleEditingPage() {
 
 
   return (
-    <div>
+      <>
+          
+        <h1 className="flex-shrink-0">Редактирование статьи</h1>
 
-      <h1>{message}</h1>
-
-      <input 
-        value={message} 
-        onChange={handleMessageChange} 
+        <input
+            id="article-title"
+            type="text"
+            value={message}
+            onChange={handleMessageChange}
+            className="form-control form-control-lg rounded-3 shadow-sm my-4 flex-shrink-0"
+            placeholder="Введите заголовок статьи..."
         />
 
-        <RichTextEditor />
+          <RichTextEditor />
 
-    </div>
+      </>
+
   );
 }
 

@@ -12,11 +12,13 @@ function HomePage() {
 
 
   return (
-    <div>
+    <div className="d-flex flex-column justify-content-center align-items-center text-center flex-grow-1">
 
       <h1>Добро пожаловать на главную страницу!</h1>
 
-      <h2>Тест с информацией для главной страницы...</h2>
+      <p className="text-secondary">
+        Тест с информацией для главной страницы...        
+      </p>
 
     </div>
   );
