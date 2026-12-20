@@ -1,10 +1,11 @@
-import { useRef } from "react";
+import { useState, useRef } from "react";
 
 import { useEditor, EditorContent } from "@tiptap/react";
 
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
+import Underline from "@tiptap/extension-underline";
 
 import { 
     List, 
@@ -39,12 +40,14 @@ function RichTextEditor({
     const editor = useEditor({
         extensions: [
             StarterKit,
+            Underline,
             Image.configure({
                 inline: false,
                 allowBase64: false,
             }),
             TextAlign.configure({
             types: ["heading", "paragraph"],
+            defaultAlignment: "left",
             }),
         ],
 
@@ -53,12 +56,18 @@ function RichTextEditor({
         onUpdate: ({ editor }) => {
             onChange?.(editor.getJSON());
         },
+
+        // Отслеживание перемещения курсора и выделения текста
+        onSelectionUpdate: ({ editor }) => {
+            setToolbarUpdate(prev => prev + 1);
+        },
     });
 
     if (!editor) {
         return null;
     }
 
+    const [toolbarUpdate, setToolbarUpdate] = useState(0);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -130,36 +139,59 @@ function RichTextEditor({
                     <u>Ч</u>
                 </button>
 
-                <button
-                    onClick={() =>
-                        editor.chain().focus().toggleHeading({
-                            level: 2,
-                        }).run()
+                <select
+                    value={
+                        editor.isActive("heading")
+                            ? `h${editor.getAttributes("heading").level}`
+                            : "paragraph"
                     }
+                    onChange={(event) => {
+                        const value = event.target.value;
+
+                        if (value === "paragraph") {
+                            editor.chain().focus().setParagraph().run();
+                        } else {
+                            editor.chain().focus().toggleHeading({
+                                level: Number(value.replace("h", "")) as 1 | 2 | 3 | 4 | 5 | 6,
+                            }).run();
+                        }
+                    }}
                 >
-                    H2
-                </button>
+                    <option value="paragraph">Обычный текст</option>
+                    <option value="h1">Заголовок 1</option>
+                    <option value="h2">Заголовок 2</option>
+                    <option value="h3">Заголовок 3</option>
+                    <option value="h4">Заголовок 4</option>
+                    <option value="h5">Заголовок 5</option>
+                    <option value="h6">Заголовок 6</option>
+                </select>
 
                 <button
+                    type="button"
                     onClick={() =>
                         editor.chain().focus().toggleBulletList().run()
                     }
+                    className={editor.isActive("bulletList") ? "active" : ""}
                 >
                     <List size={18} />
                 </button>
 
                 <button
+                    type="button"
                     onClick={() =>
                         editor.chain().focus().toggleOrderedList().run()
                     }
+                    className={editor.isActive("orderedList") ? "active" : ""}
                 >
                     <ListOrdered size={18} />
                 </button>
 
                 <button
+                    type="button"
                     onClick={() =>
                         editor.chain().focus().toggleBlockquote().run()
                     }
+                    className={editor.isActive("blockquote") ? "active" : ""}
                 >
                     <Quote size={18} />
                 </button>
@@ -185,9 +217,15 @@ function RichTextEditor({
                 <button
                     type="button"
                     title="Align left"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => editor.chain().focus().setTextAlign("left").run()}
-                    className={editor.isActive({ textAlign: "left" }) ? "active" : ""}
+                    onClick={() =>
+                        editor.chain().focus().setTextAlign("left").run()
+                    }
+                    className={
+                        editor.isActive({ textAlign: "left" }) ||
+                        !editor.getAttributes("paragraph").textAlign
+                            ? "active"
+                            : ""
+                    }
                 >
                     <AlignLeft size={18} />
                 </button>
@@ -195,8 +233,12 @@ function RichTextEditor({
                 <button
                     type="button"
                     title="Align center"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => editor.chain().focus().setTextAlign("center").run()}
+                    onClick={() =>
+                        editor.chain().focus().setTextAlign("center").run()
+                    }
+                    className={
+                        editor.isActive({ textAlign: "center" }) ? "active" : ""
+                    }
                 >
                     <AlignCenter size={18} />
                 </button>
@@ -204,8 +246,12 @@ function RichTextEditor({
                 <button
                     type="button"
                     title="Align right"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => editor.chain().focus().setTextAlign("right").run()}
+                    onClick={() =>
+                        editor.chain().focus().setTextAlign("right").run()
+                    }
+                    className={
+                        editor.isActive({ textAlign: "right" }) ? "active" : ""
+                    }
                 >
                     <AlignRight size={18} />
                 </button>
@@ -213,8 +259,12 @@ function RichTextEditor({
                 <button
                     type="button"
                     title="Justify"
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => editor.chain().focus().setTextAlign("justify").run()}
+                    onClick={() =>
+                        editor.chain().focus().setTextAlign("justify").run()
+                    }
+                    className={
+                        editor.isActive({ textAlign: "justify" }) ? "active" : ""
+                    }
                 >
                     <AlignJustify size={18} />
                 </button>
@@ -236,7 +286,6 @@ function RichTextEditor({
                         className="btn btn-primary"
                         onClick={onSave}
                     >
-                        {/* <i className="bi bi-floppy me-1"></i> */}
                         Сохранить
                     </button>
 
