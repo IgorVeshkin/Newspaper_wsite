@@ -4,6 +4,7 @@ import MainLayout from "./layouts/MainLayout";
 
 import HomePage from "./pages/HomePage";
 import ArticlesPage from "./pages/ArticlesPage";
+import ArticleDetailedPage from "./pages/ArticleDetailedPage";
 import ArticleEditingPage from "./pages/ArticleCreateEditPage";
 import DashboardPage from "./pages/DashboardPage";
 import AboutPage from "./pages/AboutPage";
@@ -27,6 +28,11 @@ function App() {
         <Route
           path="/articles/:articleId/edit"
           element={<ArticleEditingPage />}
+        />
+
+        <Route
+          path="/articles/:articleId"
+          element={<ArticleDetailedPage />}
         />
 
         <Route

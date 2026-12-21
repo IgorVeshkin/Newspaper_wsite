@@ -5,6 +5,13 @@ import RichTextEditor from "../components/editor/RichTextEditor";
 
 import "./ArticleCreateEditPage.css";
 
+import {
+    createArticle,
+    updateArticle
+} from "../api/articles";
+
+import type { JSONContent } from "@tiptap/core";
+
 
 interface Article {
     id: number;
@@ -22,7 +29,7 @@ function ArticleCreateEditPage() {
 
   const [title, setTitle] = useState<string>("");
 
-  const [content, setContent] = useState<object>({type: "doc",
+  const [content, setContent] = useState<JSONContent>({type: "doc",
     content: [
         {
             type: "paragraph",
@@ -37,6 +44,12 @@ function ArticleCreateEditPage() {
 
   const [coverImage, setCoverImage] = useState<File | null>(null);
 
+  const [author, setAuthor] = useState<string>(
+    "f01002bf-25ec-49c4-8765-a5d76dda68b0"
+);
+
+  const [saving, setSaving] = useState<boolean>(false);
+
   useEffect(() => {
       if (isEditing) {
           // TODO: Fetch article from Django REST API.
@@ -49,37 +62,86 @@ function ArticleCreateEditPage() {
       }
   }, [articleId, isEditing]);
 
-  const handleSave = () => {
-      const formData = new FormData();
+//   const handleSave = () => {
+//       const formData = new FormData();
 
-      formData.append("title", title);
-      formData.append("content", JSON.stringify(content));
+//       formData.append("title", title);
+//       formData.append("content", JSON.stringify(content));
 
-      if (coverImage) {
-          formData.append("cover_image", coverImage);
-      }
+//       if (coverImage) {
+//           formData.append("cover_image", coverImage);
+//       }
 
-      if (isEditing) {
-          // TODO: PUT/PATCH request to update an article.
-          console.log("Updating article:", formData);
+//       if (isEditing) {
+//           // TODO: PUT/PATCH request to update an article.
+//           console.log("Updating article:", formData);
           
-          console.log("FormData contents:");
+//           console.log("FormData contents:");
 
-          for (const [key, value] of formData.entries()) {
-              console.log(`${key}:`, value);
-          }
+//           for (const [key, value] of formData.entries()) {
+//               console.log(`${key}:`, value);
+//           }
 
-      } else {
-          // TODO: POST request to create a new article.
-          console.log("Creating article:", formData);
+//       } else {
+//           // TODO: POST request to create a new article.
+//           console.log("Creating article:", formData);
 
-          console.log("FormData contents:");
+//           console.log("FormData contents:");
 
-          for (const [key, value] of formData.entries()) {
-              console.log(`${key}:`, value);
-          }
-      }
-  };
+//           for (const [key, value] of formData.entries()) {
+//               console.log(`${key}:`, value);
+//           }
+//       }
+//   };
+
+
+const handleSave = async () => {
+    if (!title.trim()) {
+        alert("Введите заголовок статьи");
+        return;
+    }
+
+    if (!content) {
+        alert("Добавьте содержимое статьи");
+        return;
+    }
+
+    if (!author) {
+        alert("Выберите автора статьи");
+        return;
+    }
+
+
+    try {
+        setSaving(true);
+
+        console.log("coverImage:", coverImage);
+        console.log("Is File:", coverImage instanceof File);
+
+        const formData = {
+            title: title.trim(),
+            content,
+            cover_image: coverImage,
+            author,
+        };
+
+        let savedArticle;
+
+        if (isEditing && articleId) {
+            savedArticle = await updateArticle(articleId, formData);
+        } else {
+            savedArticle = await createArticle(formData);
+        }
+
+        navigate(`/articles/${savedArticle.uuid}`);
+
+    } catch (error) {
+        console.error("Error saving article:", error);
+        alert("Не удалось сохранить статью");
+    } finally {
+        setSaving(false);
+    }
+};
 
 
   useEffect(() => {
@@ -94,7 +156,7 @@ function ArticleCreateEditPage() {
   const handleCoverImageChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ): void => {
-      const file = e.target.files?.[0];
+      const file = e.target.files?.[0] ?? null;
 
       if (file) {
           setCoverImage(file);

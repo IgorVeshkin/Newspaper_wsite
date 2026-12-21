@@ -1,95 +1,122 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router";
 
 import "./ArticlesPage.css";
 
-interface Article {
-    id: number;
-    title: string;
-    description: string;
-    image: string | null;
-    category: string;
-    author: string;
-    date: string;
-}
+import { type Article } from "../types/api";
+import { getArticles } from "../api/articles";
 
-const articles: Article[] = [
-    {
-        id: 1,
-        title: "Технологии, которые меняют наш мир",
-        description:
-            "Современные технологии стремительно развиваются и оказывают влияние практически на все сферы нашей жизни. Разберём основные тенденции и перспективы.",
-        image: "/images/article1.jpg",
-        category: "Технологии",
-        author: "Иван Иванов",
-        date: "15.12.2026",
-    },
-    {
-        id: 2,
-        title: "Последние события в мире науки",
-        description:
-            "Научное сообщество продолжает удивлять новыми открытиями. Рассказываем о наиболее интересных исследованиях и достижениях.",
-        image: null,
-        category: "Наука",
-        author: "Анна Петрова",
-        date: "12.12.2026",
-    },
-    {
-        id: 3,
-        title: "Культурная жизнь: главные события месяца",
-        description:
-            "Выставки, фестивали, премьеры и другие события культурной жизни, которые заслуживают внимания.",
-        image: "/images/article3.jpg",
-        category: "Культура",
-        author: "Мария Соколова",
-        date: "10.12.2026",
-    },
-    {
-        id: 4,
-        title: "Как меняется современное образование",
-        description:
-            "Новые образовательные технологии, дистанционное обучение и перспективы развития системы образования.",
-        image: null,
-        category: "Образование",
-        author: "Алексей Смирнов",
-        date: "08.12.2026",
-    },
-    {
-        id: 5,
-        title: "Экология и будущее нашей планеты",
-        description:
-            "Почему вопросы экологии становятся всё важнее и какие решения могут помочь сохранить окружающую среду.",
-        image: "/images/article5.jpg",
-        category: "Общество",
-        author: "Елена Волкова",
-        date: "05.12.2026",
-    },
-    {
-        id: 6,
-        title: "Главные спортивные события недели",
-        description:
-            "Обзор наиболее значимых спортивных событий, результатов соревнований и новостей из мира спорта.",
-        image: null,
-        category: "Спорт",
-        author: "Дмитрий Орлов",
-        date: "02.12.2026",
-    },
-];
+// interface Article {
+//     id: number;
+//     title: string;
+//     content: string;
+//     image: string | null;
+//     // category: string;
+//     author: string;
+//     date: string;
+// }
 
-const ARTICLES_PER_PAGE = 4;
+// const articles: Article[] = [
+//     {
+//         id: 1,
+//         title: "Технологии, которые меняют наш мир",
+//         content:
+//             "Современные технологии стремительно развиваются и оказывают влияние практически на все сферы нашей жизни. Разберём основные тенденции и перспективы.",
+//         image: "/images/article1.jpg",
+//         category: "Технологии",
+//         author: "Иван Иванов",
+//         date: "15.12.2026",
+//     },
+//     {
+//         id: 2,
+//         title: "Последние события в мире науки",
+//         content:
+//             "Научное сообщество продолжает удивлять новыми открытиями. Рассказываем о наиболее интересных исследованиях и достижениях.",
+//         image: null,
+//         category: "Наука",
+//         author: "Анна Петрова",
+//         date: "12.12.2026",
+//     },
+//     {
+//         id: 3,
+//         title: "Культурная жизнь: главные события месяца",
+//         content:
+//             "Выставки, фестивали, премьеры и другие события культурной жизни, которые заслуживают внимания.",
+//         image: "/images/article3.jpg",
+//         category: "Культура",
+//         author: "Мария Соколова",
+//         date: "10.12.2026",
+//     },
+//     {
+//         id: 4,
+//         title: "Как меняется современное образование",
+//         content:
+//             "Новые образовательные технологии, дистанционное обучение и перспективы развития системы образования.",
+//         image: null,
+//         category: "Образование",
+//         author: "Алексей Смирнов",
+//         date: "08.12.2026",
+//     },
+//     {
+//         id: 5,
+//         title: "Экология и будущее нашей планеты",
+//         content:
+//             "Почему вопросы экологии становятся всё важнее и какие решения могут помочь сохранить окружающую среду.",
+//         image: "/images/article5.jpg",
+//         category: "Общество",
+//         author: "Елена Волкова",
+//         date: "05.12.2026",
+//     },
+//     {
+//         id: 6,
+//         title: "Главные спортивные события недели",
+//         content:
+//             "Обзор наиболее значимых спортивных событий, результатов соревнований и новостей из мира спорта.",
+//         image: null,
+//         category: "Спорт",
+//         author: "Дмитрий Орлов",
+//         date: "02.12.2026",
+//     },
+// ];
+
+// const ARTICLES_PER_PAGE = 4;
 
 function ArticlesPage() {
-    const [currentPage, setCurrentPage] = useState(1);
+    // const [currentPage, setCurrentPage] = useState(1);
 
-    const totalPages = Math.ceil(articles.length / ARTICLES_PER_PAGE);
+    const [articles, setArticles] = useState<Article[]>([]);
+    const [loading, setLoading] = useState<boolean>(true);
 
-    const startIndex = (currentPage - 1) * ARTICLES_PER_PAGE;
+    // const totalPages = Math.ceil(articles.length / ARTICLES_PER_PAGE);
 
-    const currentArticles = articles.slice(
-        startIndex,
-        startIndex + ARTICLES_PER_PAGE
-    );
+    // const startIndex = (currentPage - 1) * ARTICLES_PER_PAGE;
+
+    // const currentArticles = articles.slice(
+    //     startIndex,
+    //     startIndex + ARTICLES_PER_PAGE
+    // );
+
+    useEffect(() => {
+
+        const fetchArticles = async () => {
+            try {
+                const data = await getArticles();
+                setArticles(data);
+            } catch (error) {
+                console.error("Error loading articles:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchArticles();
+
+    }, []);
+
+    if (loading) return <p>Загрузка...</p>;
+
+
 
     const handleContactAdmin = () => {
         window.location.href = "mailto:admin@example.com?subject=Вопрос по сайту";
@@ -127,9 +154,9 @@ function ArticlesPage() {
 
             {/* Articles list */}
             <div className="d-flex flex-column gap-4">
-                {currentArticles.map((article) => (
+                {articles.map((article) => (
                     <article
-                        key={article.id}
+                        key={article.uuid}
                         className="card article-card border-0 shadow-sm rounded-4"
                     >
                         <div className="row g-0">
@@ -142,9 +169,9 @@ function ArticlesPage() {
                                         <span>Изображение отсутствует</span>
                                     </div>
 
-                                    {article.image && (
+                                    {article.cover_image && (
                                         <img
-                                            src={article.image}
+                                            src={article.cover_image}
                                             alt={article.title}
                                             className="article-image"
                                             onError={(e) => {
@@ -161,12 +188,12 @@ function ArticlesPage() {
 
                                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                                         <span className="badge text-bg-primary-subtle text-primary">
-                                            {article.category}
+                                            Заглушка {/* article.category */}
                                         </span>
 
                                         <span className="small text-secondary">
                                             <i className="bi bi-calendar3 me-2"></i>
-                                            {article.date}
+                                            {article.update_date}
                                         </span>
                                     </div>
 
@@ -175,20 +202,20 @@ function ArticlesPage() {
                                     </h2>
 
                                     <p className="text-secondary article-description">
-                                        {article.description}
+                                        {article.content}
                                     </p>
 
                                     <div className="mt-auto">
 
                                         <div className="small text-secondary mb-3">
                                             <i className="bi bi-person me-2"></i>
-                                            {article.author}
+                                            {article.author_name}
                                         </div>
 
                                         <div className="d-flex flex-wrap align-items-center gap-2">
 
                                             <Link
-                                                to={`/articles/${article.id}`}
+                                                to={`/articles/${article.uuid}`}
                                                 className="btn btn-primary"
                                             >
                                                 Продолжить чтение
@@ -216,7 +243,7 @@ function ArticlesPage() {
             </div>
 
             {/* Pagination */}
-            {totalPages > 1 && (
+            {/* totalPages > 1 && (
                 <nav
                     className="d-flex justify-content-center mt-5"
                     aria-label="Навигация по страницам"
@@ -268,7 +295,7 @@ function ArticlesPage() {
 
                     </ul>
                 </nav>
-            )}
+            )*/}
 
         </div>
     );
