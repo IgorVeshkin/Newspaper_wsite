@@ -27,6 +27,14 @@ export interface ArticleDetail {
 export interface ArticleFormData {
     title: string;
     content: JSONContent;
-    cover_image: File | null;
     author: string;
+    cover_image: File | null;
+    status: "draft" | "ready" | "published";
+}
+
+export interface Author {
+    uuid: string;
+    first_name: string;
+    last_name: string;
+    patronymic: string;
 }

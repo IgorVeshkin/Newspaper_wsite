@@ -7,11 +7,12 @@ from rest_framework.parsers import (
     JSONParser,
 )
 
-from .models import Article
+from .models import Article, Author
 from .serializers import (
     ArticleListSerializer,
     ArticleDetailSerializer,
     ArticleManagementSerializer,
+    AuthorSerializer,
 )
 
 from rest_framework.response import Response
@@ -107,3 +108,9 @@ class ArticleManagementViewSet(viewsets.ModelViewSet):
             serializer.data,
             status=status.HTTP_201_CREATED
         )
+
+
+class AuthorViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Author.objects.all()
+    serializer_class = AuthorSerializer
+    permission_classes = [AllowAny]

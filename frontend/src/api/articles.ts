@@ -29,6 +29,7 @@ export const createArticle = async (data: ArticleFormData) => {
     formData.append("title", data.title);
     formData.append("content", JSON.stringify(data.content));
     formData.append("author", data.author);
+    formData.append("status", data.status);
 
     if (data.cover_image instanceof File) {
         formData.append("cover_image", data.cover_image);
@@ -55,10 +56,7 @@ export const updateArticle = async (
     formData.append("title", data.title);
     formData.append("content", JSON.stringify(data.content));
     formData.append("author", data.author);
-
-    // if (data.cover_image instanceof File) {
-    //     formData.append("cover_image", data.cover_image);
-    // }
+    formData.append("status", data.status);
 
     if (data.cover_image) {
         formData.append("cover_image", data.cover_image);

@@ -145,3 +145,9 @@ class ArticleManagementSerializer(serializers.ModelSerializer):
 
     def get_author_name(self, obj):
         return f"{obj.author.last_name} {obj.author.first_name} {obj.author.patronymic}".strip()
+
+
+class AuthorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Author
+        fields = ["uuid", "last_name", "patronymic", "first_name"]

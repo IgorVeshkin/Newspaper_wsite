@@ -12,13 +12,11 @@ import {
 
 import type { JSONContent } from "@tiptap/core";
 
+import { getAuthors } from "../api/authors";
+import type { Author } from "../types/api";
 
-interface Article {
-    id: number;
-    title: string;
-    coverImage: File | null;
-    content: object;
-}
+type ArticleStatus = "draft" | "ready" | "published";
+
 
 function ArticleCreateEditPage() {
 
@@ -44,11 +42,38 @@ function ArticleCreateEditPage() {
 
   const [coverImage, setCoverImage] = useState<File | null>(null);
 
-  const [author, setAuthor] = useState<string>(
-    "f01002bf-25ec-49c4-8765-a5d76dda68b0"
-);
+//   const [author, setAuthor] = useState<string>(
+//     "f01002bf-25ec-49c4-8765-a5d76dda68b0"
+// );
+
+  const [authors, setAuthors] = useState<Author[]>([]);
+  const [author, setAuthor] = useState("");
+
+  const [status, setStatus] = useState<ArticleStatus>("draft");
+
+  const [loadingAuthors, setLoadingAuthors] = useState(true);
 
   const [saving, setSaving] = useState<boolean>(false);
+
+   // Загрузка списка авторов
+    useEffect(() => {
+        const fetchAuthors = async () => {
+            try {
+                setLoadingAuthors(true);
+
+                const data = await getAuthors();
+
+                setAuthors(data);
+            } catch (error) {
+                console.error("Ошибка загрузки авторов:", error);
+                alert("Не удалось загрузить список авторов");
+            } finally {
+                setLoadingAuthors(false);
+            }
+        };
+
+        fetchAuthors();
+    }, []);
 
   useEffect(() => {
       if (isEditing) {
@@ -61,38 +86,6 @@ function ArticleCreateEditPage() {
           //     });
       }
   }, [articleId, isEditing]);
-
-//   const handleSave = () => {
-//       const formData = new FormData();
-
-//       formData.append("title", title);
-//       formData.append("content", JSON.stringify(content));
-
-//       if (coverImage) {
-//           formData.append("cover_image", coverImage);
-//       }
-
-//       if (isEditing) {
-//           // TODO: PUT/PATCH request to update an article.
-//           console.log("Updating article:", formData);
-          
-//           console.log("FormData contents:");
-
-//           for (const [key, value] of formData.entries()) {
-//               console.log(`${key}:`, value);
-//           }
-
-//       } else {
-//           // TODO: POST request to create a new article.
-//           console.log("Creating article:", formData);
-
-//           console.log("FormData contents:");
-
-//           for (const [key, value] of formData.entries()) {
-//               console.log(`${key}:`, value);
-//           }
-//       }
-//   };
 
 
 const handleSave = async () => {
@@ -118,11 +111,14 @@ const handleSave = async () => {
         console.log("coverImage:", coverImage);
         console.log("Is File:", coverImage instanceof File);
 
+        console.log("Status before saving:", status);
+
         const formData = {
             title: title.trim(),
             content,
             cover_image: coverImage,
             author,
+            status,
         };
 
         let savedArticle;
@@ -197,6 +193,67 @@ const handleSave = async () => {
               onChange={handleCoverImageChange}
           />
         </div>
+
+        
+        {/* Автор и статус */}
+        <div className="row mb-3">
+
+            {/* Выбор автора */}
+            <div className="col-md-6 mb-3">
+                <label htmlFor="article-author" className="form-label">
+                    Автор статьи
+                </label>
+
+                <select
+                    id="article-author"
+                    className="form-select"
+                    value={author}
+                    onChange={(e) => setAuthor(e.target.value)}
+                    disabled={loadingAuthors}
+                >
+                    <option value="">
+                        {loadingAuthors
+                            ? "Загрузка авторов..."
+                            : "Выберите автора"}
+                    </option>
+
+                    {authors.map((author) => (
+                        <option key={author.uuid} value={author.uuid}>
+                            {author.last_name} {author.first_name} {author.patronymic}
+                        </option>
+                    ))}
+                </select>
+
+                {!loadingAuthors && authors.length === 0 && (
+                    <small className="text-danger">
+                        Список авторов пуст
+                    </small>
+                )}
+            </div>
+
+            {/* Выбор статуса */}
+            <div className="col-md-6 mb-3">
+                <label htmlFor="article-status" className="form-label">
+                    Статус статьи
+                </label>
+
+                <select
+                    id="article-status"
+                    className="form-select"
+                    value={status}
+                    onChange={(e) =>
+                        setStatus(e.target.value as ArticleStatus)
+                    }
+                >
+                    <option value="draft">Черновик</option>
+                    <option value="ready">Готова к публикации</option>
+                    <option value="published">Опубликована</option>
+                </select>
+            </div>
+
+        </div>
+
+
 
           <RichTextEditor 
             content={content}
