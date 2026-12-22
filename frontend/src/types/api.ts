@@ -16,6 +16,7 @@ export interface ArticleDetail {
     uuid: string;
     title: string;
     content: JSONContent;
+    author: string;
     author_name: string;
     added_by_username: string;
     create_date: string;

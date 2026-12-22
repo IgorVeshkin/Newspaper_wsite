@@ -3,7 +3,7 @@ import axiosInstance from "./axiosInstance";
 import type { Article, ArticleDetail, ArticleFormData } from "../types/api";
 
 
-// Получение данных статей (список и детальная информация одной статьи)
+// Получение данных статей (список)
 export const getArticles = async (): Promise<Article[]> => {
     const response = await axiosInstance.get("articles/");
 
@@ -11,6 +11,7 @@ export const getArticles = async (): Promise<Article[]> => {
 };
 
 
+// Детальная информация одной статьи, также используется для редактирования
 export const getArticleByUuid = async (
     uuid: string
 ): Promise<ArticleDetail> => {

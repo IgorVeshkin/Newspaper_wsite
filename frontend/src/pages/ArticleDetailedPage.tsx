@@ -11,6 +11,8 @@ import { tiptapToHtml } from "../utils/tiptapToHtml";
 
 import "./ArticleDetailedPage.css";
 
+import { Link } from "react-router";
+
 
 function ArticleDetailedPage() {
 
@@ -23,7 +25,7 @@ function ArticleDetailedPage() {
     const navigate = useNavigate();
 
     const handleGoBack = () => {
-        navigate(-1);
+        navigate("/articles/");
     };
 
 
@@ -65,7 +67,8 @@ function ArticleDetailedPage() {
 
     return (
         <main className="article-detailed-page">
-
+            
+            <div className="d-flex flex-row justify-content-between">
             <button
                 className="btn btn-outline-primary article-back-btn d-flex flex-row gap-2"
                 onClick={handleGoBack}
@@ -73,6 +76,16 @@ function ArticleDetailedPage() {
                 <i className="bi bi-arrow-left"></i>
                 <span>Назад</span>
             </button>
+
+            <Link
+                to={`/articles/${article.uuid}/edit`}
+                className="btn btn-primary"
+            >
+                <i className="bi bi-pencil me-2"></i>
+                Редактировать
+            </Link>
+
+            </div>
 
             <article className="article-container">
 

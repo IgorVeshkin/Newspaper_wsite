@@ -7,6 +7,7 @@ import "./ArticleCreateEditPage.css";
 
 import {
     createArticle,
+    getArticleByUuid,
     updateArticle
 } from "../api/articles";
 
@@ -51,6 +52,11 @@ function ArticleCreateEditPage() {
 
   const [status, setStatus] = useState<ArticleStatus>("draft");
 
+  const [existingCoverImage, setExistingCoverImage] =
+    useState<string | null>(null);
+
+  const [loadingArticle, setLoadingArticle] = useState(false);
+
   const [loadingAuthors, setLoadingAuthors] = useState(true);
 
   const [saving, setSaving] = useState<boolean>(false);
@@ -76,16 +82,32 @@ function ArticleCreateEditPage() {
     }, []);
 
   useEffect(() => {
-      if (isEditing) {
-          // TODO: Fetch article from Django REST API.
-          // Example:
-          // axios.get(`/api/articles/${articleId}/`)
-          //     .then(response => {
-          //         setTitle(response.data.title);
-          //         setContent(response.data.content);
-          //     });
-      }
-  }, [articleId, isEditing]);
+    if (!isEditing || !articleId) {
+        return;
+    }
+
+    const fetchArticle = async () => {
+        try {
+            setLoadingArticle(true);
+
+            const article = await getArticleByUuid(articleId);
+
+            setTitle(article.title);
+            setContent(article.content);
+            setAuthor(article.author);
+            setStatus(article.status);
+            setExistingCoverImage(article.cover_image);
+
+        } catch (error) {
+            console.error("Ошибка загрузки статьи:", error);
+            alert("Не удалось загрузить статью для редактирования");
+        } finally {
+            setLoadingArticle(false);
+        }
+    };
+
+        fetchArticle();
+    }, [articleId, isEditing]);
 
 
 const handleSave = async () => {
@@ -163,6 +185,17 @@ const handleSave = async () => {
     setTitle(e.target.value)
   }
 
+  if (loadingArticle) {
+    return (
+        <div className="text-center py-5">
+            <div className="spinner-border text-primary" />
+            <p className="text-secondary mt-2">
+                Загрузка статьи...
+            </p>
+        </div>
+    );
+}
+
   return (
       <>
           
@@ -191,7 +224,13 @@ const handleSave = async () => {
               accept="image/*"
               className="form-control"
               onChange={handleCoverImageChange}
-          />
+           />
+
+           {existingCoverImage && !coverImage && (
+            <small className="text-secondary mt-1 d-block">
+                Текущая обложка: {existingCoverImage.split("/").pop()}
+            </small>
+            )}
         </div>
 
         
@@ -259,7 +298,7 @@ const handleSave = async () => {
             content={content}
             onChange={(newContent) => setContent(newContent)}
             onSave={handleSave}
-            onCancel={() => navigate("/articles")}
+            onCancel={() => navigate(isEditing ? `/articles/${articleId}` : "/dashboard")}
           />
 
       </>

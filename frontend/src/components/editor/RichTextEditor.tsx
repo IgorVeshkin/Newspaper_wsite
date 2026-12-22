@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import { useEditor, EditorContent } from "@tiptap/react";
 
@@ -62,6 +62,18 @@ function RichTextEditor({
             setToolbarUpdate(prev => prev + 1);
         },
     });
+
+
+    useEffect(() => {
+        if (!editor || !content) return;
+
+        editor.commands.setContent(content, {
+            emitUpdate: false,
+        });
+
+    }, [editor, content]);
+
+
 
     if (!editor) {
         return null;
