@@ -5,7 +5,6 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import TextAlign from "@tiptap/extension-text-align";
-import Underline from "@tiptap/extension-underline";
 
 import { 
     List, 
@@ -40,7 +39,6 @@ function RichTextEditor({
     const editor = useEditor({
         extensions: [
             StarterKit,
-            Underline,
             Image.configure({
                 inline: false,
                 allowBase64: false,
@@ -62,17 +60,6 @@ function RichTextEditor({
             setToolbarUpdate(prev => prev + 1);
         },
     });
-
-
-    useEffect(() => {
-        if (!editor || !content) return;
-
-        editor.commands.setContent(content, {
-            emitUpdate: false,
-        });
-
-    }, [editor, content]);
-
 
 
     if (!editor) {
