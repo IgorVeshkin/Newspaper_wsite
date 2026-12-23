@@ -228,7 +228,16 @@ const handleSave = async () => {
 
            {existingCoverImage && !coverImage && (
             <small className="text-secondary mt-1 d-block">
-                Текущая обложка: {existingCoverImage.split("/").pop()}
+                Текущая обложка: {" "}
+                <a
+                    href={new URL(existingCoverImage, window.location.origin).href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-decoration-none"
+                >
+                    {decodeURIComponent(existingCoverImage.split("/").pop() || "")}
+                </a>
+
             </small>
             )}
         </div>
