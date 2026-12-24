@@ -55,8 +55,9 @@ function DashboardPage() {
             {/* Statistics */}
             <div className="row g-3 mb-5">
 
-                <div className="col-md-4">
-                    <div className="card border-0 shadow-sm rounded-3">
+                {/* Total articles */}
+                <div className="col-md-3">
+                    <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-file-text fs-4 text-primary"></i>
                             <h2 className="mt-3 mb-1">24</h2>
@@ -67,8 +68,9 @@ function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="col-md-4">
-                    <div className="card border-0 shadow-sm rounded-3">
+                {/* Published */}
+                <div className="col-md-3">
+                    <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-check-circle fs-4 text-success"></i>
                             <h2 className="mt-3 mb-1">18</h2>
@@ -79,11 +81,25 @@ function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="col-md-4">
-                    <div className="card border-0 shadow-sm rounded-3">
+                {/* Ready for publication */}
+                <div className="col-md-3">
+                    <div className="card border-0 shadow-sm rounded-3 h-100">
+                        <div className="card-body p-4">
+                            <i className="bi bi-send fs-4 text-info"></i>
+                            <h2 className="mt-3 mb-1">3</h2>
+                            <p className="text-secondary mb-0">
+                                Готовы к публикации
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Drafts */}
+                <div className="col-md-3">
+                    <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-file-earmark fs-4 text-warning"></i>
-                            <h2 className="mt-3 mb-1">6</h2>
+                            <h2 className="mt-3 mb-1">3</h2>
                             <p className="text-secondary mb-0">
                                 Черновики
                             </p>
