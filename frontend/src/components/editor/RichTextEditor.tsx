@@ -29,6 +29,13 @@ interface RichTextEditorProps {
     onCancel?: () => void;
 }
 
+import {
+    Fragment,
+    Slice,
+} from "@tiptap/pm/model";
+
+
+
 function RichTextEditor({
     content,
     onChange,
@@ -59,7 +66,63 @@ function RichTextEditor({
         onSelectionUpdate: ({ editor }) => {
             setToolbarUpdate(prev => prev + 1);
         },
+
+        editorProps: {
+            transformPastedHTML: (html) => {
+                const doc = new DOMParser().parseFromString(html, "text/html");
+
+                doc.querySelectorAll("pre").forEach((pre) => {
+                    const text = pre.textContent || "";
+                    const lines = text.split(/\r\n|\r|\n/);
+
+                    const fragment = document.createDocumentFragment();
+
+                    lines.forEach((line) => {
+                        const paragraph = document.createElement("p");
+
+                        if (line.trim()) {
+                            paragraph.textContent = line;
+                        } else {
+                            paragraph.appendChild(document.createElement("br"));
+                        }
+
+                        fragment.appendChild(paragraph);
+                    });
+
+                    pre.replaceWith(fragment);
+                });
+
+                return doc.body.innerHTML;
+            },
+
+            clipboardTextParser: (text, $context, plain, view) => {
+                const lines = text.split(/\r\n|\r|\n/);
+
+                const paragraphs = lines.map((line) => {
+                    const paragraph = view.state.schema.nodes.paragraph;
+
+                    if (!line.trim()) {
+                        return paragraph.create();
+                    }
+
+                    return paragraph.create(
+                        null,
+                        view.state.schema.text(line)
+                    );
+                });
+
+                return new Slice(
+                    Fragment.fromArray(paragraphs),
+                    0,
+                    0
+                );
+            },
+        },
+        
     });
+
+
+    console.log("Структура редактора:", editor?.getJSON());
 
 
     if (!editor) {
@@ -144,13 +207,16 @@ function RichTextEditor({
                             ? `h${editor.getAttributes("heading").level}`
                             : "paragraph"
                     }
+                    onMouseDown={() => {
+                        // Сохраняем фокус редактора до открытия списка
+                    }}
                     onChange={(event) => {
                         const value = event.target.value;
 
                         if (value === "paragraph") {
                             editor.chain().focus().setParagraph().run();
                         } else {
-                            editor.chain().focus().toggleHeading({
+                            editor.chain().focus().setHeading({
                                 level: Number(value.replace("h", "")) as 1 | 2 | 3 | 4 | 5 | 6,
                             }).run();
                         }
