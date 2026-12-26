@@ -2,7 +2,13 @@ import { NavLink } from "react-router";
 
 import "./Sidebar.css";
 
-function Sidebar() {
+import type { CurrentUser } from "../../types/auth";
+
+interface SidebarProps {
+    user: CurrentUser | null;
+}
+
+function Sidebar({ user }: SidebarProps) {
     return (
         <div className="bg-white sticky-top vh-100 d-flex flex-column">
             <div className="px-3">
@@ -23,29 +29,6 @@ function Sidebar() {
                             Главная страница
                         </NavLink>
                     </li>
-
-                    {/* <li>
-                        <button
-                            className="btn text-start w-100 fw-medium font-size-nav-bar d-flex justify-content-between align-items-center"
-                            type="button"
-                            data-bs-target="#expandedAreaForArticles"
-                            data-bs-toggle="collapse"
-                            aria-expanded="false"
-                        >
-                            <span>
-                                <i className="bi bi-file-earmark-text me-2"></i>
-                                Статьи
-                            </span>
-                            <i className="bi bi-chevron-down"></i>
-                        </button>
-
-                        <div className="collapse mt-2" id="expandedAreaForArticles">
-                            <div className="card card-body">
-                                В данном блоке будут отображаться ссылки на последние n статей
-                            </div>
-                        </div>
-                    </li> */}
-
 
                     <li>
                         <NavLink
@@ -112,17 +95,16 @@ function Sidebar() {
             </div>
 
             <div className="mt-auto mb-4 custom-blue-bg-color rounded py-3 mx-4 text-center d-flex flex-row justify-content-center align-items-center gap-4">
-                <div
-                    className="rounded-circle"
-                    style={{
-                        width: "40px",
-                        height: "40px",
+                <i 
+                    className="bi bi-person-circle"
+                     style={{
+                        fontSize: "40px",
+                        lineHeight: 1,
                         flexShrink: 0,
-                        backgroundColor: "#DFDFDF",
                     }}
-                />
+                ></i>
 
-                <h4 className="m-0 fw-normal">Вешкин И.И.</h4>
+                <h4 className="m-0 fw-normal">{user?.last_name} {user?.first_name}</h4>
             </div>
         </div>
     );

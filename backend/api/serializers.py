@@ -181,8 +181,8 @@ class CurrentUserSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "username",
-            "first_name",
             "last_name",
+            "first_name",
             "email",
             "is_staff",
         ]
