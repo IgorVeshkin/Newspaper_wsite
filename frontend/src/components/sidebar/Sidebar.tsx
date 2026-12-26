@@ -94,19 +94,61 @@ function Sidebar({ user }: SidebarProps) {
                 </ul>
             </div>
 
-            <div className="mt-auto mb-4 custom-blue-bg-color rounded py-3 mx-4 text-center d-flex flex-row justify-content-center align-items-center gap-4">
-                <i 
-                    className="bi bi-person-circle"
-                     style={{
-                        fontSize: "40px",
-                        lineHeight: 1,
-                        flexShrink: 0,
-                    }}
-                ></i>
+            <div className="dropup mt-auto mb-4 mx-4">
 
-                <h4 className="m-0 fw-normal">
-                    {user ? `${user.first_name} ${user.last_name}`.trim() || user.username : "Гость"}
-                </h4>
+                <button
+                    className="custom-blue-bg-color rounded py-3 px-3 w-100 border-0 text-center d-flex flex-row justify-content-center align-items-center gap-4"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                >
+                    <i
+                        className="bi bi-person-circle"
+                        style={{
+                            fontSize: "40px",
+                            lineHeight: 1,
+                            flexShrink: 0,
+                        }}
+                    ></i>
+
+                    <h4 className="m-0 fw-normal">
+                        {user
+                            ? `${user.first_name} ${user.last_name}`.trim() || user.username
+                            : "Гость"}
+                    </h4>
+
+                </button>
+
+                <ul className="dropdown-menu w-100 shadow border-0 mb-2">
+
+                    <li>
+                        <button className="dropdown-item py-2" type="button">
+                            <i className="bi bi-person me-2"></i>
+                            Профиль
+                        </button>
+                    </li>
+
+                    <li>
+                        <button className="dropdown-item py-2" type="button">
+                            <i className="bi bi-gear me-2"></i>
+                            Настройки
+                        </button>
+                    </li>
+
+                    <li><hr className="dropdown-divider" /></li>
+
+                    <li>
+                        <button
+                            className="dropdown-item py-2 text-danger"
+                            type="button"
+                        >
+                            <i className="bi bi-box-arrow-right me-2"></i>
+                            Выйти
+                        </button>
+                    </li>
+
+                </ul>
+
             </div>
         </div>
     );
