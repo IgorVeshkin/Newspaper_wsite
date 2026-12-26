@@ -23,7 +23,7 @@ export const getArticleByUuid = async (
 };
 
 
-// Создание и обновление статей
+// Создание статьи
 export const createArticle = async (data: ArticleFormData) => {
     const formData = new FormData();
 
@@ -48,6 +48,7 @@ export const createArticle = async (data: ArticleFormData) => {
 };
 
 
+// Обновление статьи
 export const updateArticle = async (
     uuid: string,
     data: ArticleFormData

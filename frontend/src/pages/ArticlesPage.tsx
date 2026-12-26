@@ -187,13 +187,19 @@ function ArticlesPage() {
                                 <div className="card-body p-4 d-flex flex-column h-100">
 
                                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                                        <span className="badge text-bg-primary-subtle text-primary">
-                                            Заглушка {/* article.category */}
+                                        <span className={`badge ${
+                                            article.status === "published"
+                                                ? "bg-success-subtle text-success"
+                                                : ( article.status === "ready" 
+                                                ? "bg-info-subtle text-info-emphasis"
+                                                : "bg-warning-subtle text-warning-emphasis" )
+                                        }`}>
+                                            {article.status === "published" ? "Опубликовано" : article.status == "ready" ? "Готов к публикации" : "Черновик"}
                                         </span>
 
                                         <span className="small text-secondary">
                                             <i className="bi bi-calendar3 me-2"></i>
-                                            {article.update_date}
+                                            {article.update_date }
                                         </span>
                                     </div>
 

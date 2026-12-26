@@ -1,11 +1,21 @@
 from rest_framework.routers import DefaultRouter
 
-from .views import ArticleViewSet, ArticleManagementViewSet, AuthorViewSet
+from .views import ArticleViewSet, ArticleManagementViewSet, AuthorViewSet, CurrentUserView
+
+from django.urls import path, include
+
+from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
+
+from .views import AdminTokenObtainPairView
 
 
 router = DefaultRouter()
 
-# Публичный API (Статьи)
+# API  получения статей (пользователи и админ)
 router.register(
     r"articles",
     ArticleViewSet,
@@ -27,4 +37,10 @@ router.register(
 )
 
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("token/", AdminTokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("auth/me/", CurrentUserView.as_view(), name="current_user"),
+
+    path("", include(router.urls)),
+]

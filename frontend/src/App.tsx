@@ -11,41 +11,59 @@ import AboutPage from "./pages/AboutPage";
 
 import PageNotFound from "./pages/PageNotFound";
 
+import LoginPage from "./pages/LoginPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+
 
 function App() {
 
   return (
     <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        
-        <Route
-          path="/articles/new"
-          element={<ArticleEditingPage />}
-        />
 
-        <Route
-          path="/articles/:articleId/edit"
-          element={<ArticleEditingPage />}
-        />
+      {/* Страница авторизации */}
+      <Route path="/login" element={<LoginPage />} />
 
-        <Route
-          path="/articles/:articleId"
-          element={<ArticleDetailedPage />}
-        />
+        {/* Элемент базовой разметки - добавляет боковое меню */}
+        <Route element={<MainLayout />}>
 
-        <Route
-          path="/articles"
-          element={<ArticlesPage />}
-        />
+          {/* Общедоступные страницы */}
+          <Route path="/" element={<HomePage />} />
 
-        <Route
-          path="/about"
-          element={<AboutPage />}
-        />
-        <Route path="*" element={<PageNotFound />} />
-      </Route>
+          <Route
+            path="/articles/:articleId"
+            element={<ArticleDetailedPage />}
+          />
+
+          <Route
+            path="/articles"
+            element={<ArticlesPage />}
+          />
+
+          <Route
+            path="/about"
+            element={<AboutPage />}
+          />
+          <Route path="*" element={<PageNotFound />} />
+
+
+          {/* Страницы администратора */}
+          <Route element={<ProtectedRoute />}>
+            
+            <Route path="/dashboard" element={<DashboardPage />} />
+            
+            <Route
+              path="/articles/new"
+              element={<ArticleEditingPage />}
+            />
+
+            <Route
+              path="/articles/:articleId/edit"
+              element={<ArticleEditingPage />}
+            />
+
+          </Route>
+
+        </Route>
     </Routes>
   )
 }

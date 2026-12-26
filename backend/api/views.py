@@ -1,5 +1,5 @@
 from rest_framework import viewsets
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 
 from rest_framework.parsers import (
     MultiPartParser,
@@ -13,28 +13,48 @@ from .serializers import (
     ArticleDetailSerializer,
     ArticleManagementSerializer,
     AuthorSerializer,
+    CurrentUserSerializer,
 )
 
 from rest_framework.response import Response
 
 from rest_framework import status
 
+from rest_framework_simplejwt.views import TokenObtainPairView
+
+from .serializers import AdminTokenObtainPairSerializer
+
+from rest_framework.views import APIView
+
 
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    Публичный API для просмотра опубликованных статей.
+    API для просмотра статей
+    Публичным пользователям доступны только опубликованные статьи
+    Администраторам доступны все статьи
     """
-
-    queryset = Article.objects.select_related(
-        "author",
-        "added_by"
-    ).filter(
-        status=Article.Status.PUBLISHED
-    )
 
     permission_classes = [AllowAny]
 
     lookup_field = "uuid"
+
+
+    # Фильтрация статей для пользователей и администратора
+    def get_queryset(self):
+        queryset = Article.objects.select_related(
+            "author",
+            "added_by"
+        )
+
+        user = self.request.user
+
+        if user.is_authenticated and user.is_staff:
+            return queryset
+
+        return queryset.filter(
+            status=Article.Status.PUBLISHED
+        )
+
 
     def get_serializer_class(self):
 
@@ -46,7 +66,7 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     
 class ArticleManagementViewSet(viewsets.ModelViewSet):
     """
-    API для создания, редактирования и удаления статей.
+    API для создания, редактирования и удаления статей
     """
 
     queryset = Article.objects.select_related(
@@ -56,8 +76,7 @@ class ArticleManagementViewSet(viewsets.ModelViewSet):
 
     serializer_class = ArticleManagementSerializer
 
-    authentication_classes = []
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdminUser]
 
     parser_classes = [
         MultiPartParser,
@@ -68,31 +87,10 @@ class ArticleManagementViewSet(viewsets.ModelViewSet):
     lookup_field = "uuid"
 
     def perform_create(self, serializer):
-        # serializer.save(added_by=self.request.user)
-
         serializer.save(added_by=None)
-
-        # user = self.request.user
-
-        # if user.is_authenticated:
-        #     serializer.save(added_by=user)
-        # else:
-        #     serializer.save(added_by=None)
-
-    # def create(self, request, *args, **kwargs):
-    #     print("ArticleManagementViewSet.create CALLED")
-    #     print("User:", request.user)
-    #     print("Authenticated:", request.user.is_authenticated)
-
-    #     return super().create(request, *args, **kwargs)
 
 
     def create(self, request, *args, **kwargs):
-        print("Request data:", request.data)
-
-        print("FILES:", request.FILES)
-        print("DATA:", request.data)
-
         serializer = self.get_serializer(data=request.data)
 
         if not serializer.is_valid():
@@ -114,3 +112,17 @@ class AuthorViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = Author.objects.all()
     serializer_class = AuthorSerializer
     permission_classes = [AllowAny]
+
+
+class AdminTokenObtainPairView(TokenObtainPairView):
+    serializer_class = AdminTokenObtainPairSerializer
+
+
+class CurrentUserView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = CurrentUserSerializer(request.user)
+
+        return Response(serializer.data)

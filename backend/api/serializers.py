@@ -6,6 +6,10 @@ from .models import Author, Article
 from rest_framework import serializers
 from django.utils import formats, timezone, translation
 
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
+from django.contrib.auth import get_user_model
+
 
 class RussianDateTimeField(serializers.DateTimeField):
 
@@ -151,3 +155,35 @@ class AuthorSerializer(serializers.ModelSerializer):
     class Meta:
         model = Author
         fields = ["uuid", "last_name", "patronymic", "first_name"]
+
+
+# Сериалайзер для проверки является ли пользователь Администратором
+class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+
+        if not self.user.is_staff:
+            raise serializers.ValidationError(
+                "У вас нет прав для входа в панель управления."
+            )
+
+        return data
+
+
+class CurrentUserSerializer(serializers.ModelSerializer):
+    """
+    Сериалайзер для текущего авторизованого пользователя
+    """
+
+    class Meta:
+        model = get_user_model()
+        fields = [
+            "id",
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "is_staff",
+        ]
+        read_only_fields = fields
