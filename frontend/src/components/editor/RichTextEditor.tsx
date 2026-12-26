@@ -69,21 +69,27 @@ function RichTextEditor({
 
         editorProps: {
             transformPastedHTML: (html) => {
-                const doc = new DOMParser().parseFromString(html, "text/html");
+                const doc = new DOMParser().parseFromString(
+                    html,
+                    "text/html"
+                );
 
+                // 1. Преобразуем блоки кода в отдельные абзацы
                 doc.querySelectorAll("pre").forEach((pre) => {
                     const text = pre.textContent || "";
                     const lines = text.split(/\r\n|\r|\n/);
 
-                    const fragment = document.createDocumentFragment();
+                    const fragment = doc.createDocumentFragment();
 
                     lines.forEach((line) => {
-                        const paragraph = document.createElement("p");
+                        const paragraph = doc.createElement("p");
 
                         if (line.trim()) {
                             paragraph.textContent = line;
                         } else {
-                            paragraph.appendChild(document.createElement("br"));
+                            paragraph.appendChild(
+                                doc.createElement("br")
+                            );
                         }
 
                         fragment.appendChild(paragraph);
@@ -92,10 +98,70 @@ function RichTextEditor({
                     pre.replaceWith(fragment);
                 });
 
+                // 2. Удаляем внешнее форматирование текста
+                const formattingTags = [
+                    "strong",
+                    "b",
+                    "em",
+                    "i",
+                    "u",
+                    "s",
+                    "strike",
+                    "del",
+                    "code",
+                    "font",
+                ];
+
+                formattingTags.forEach((tag) => {
+                    doc.querySelectorAll(tag).forEach((element) => {
+                        // Убираем тег, но сохраняем его текст и содержимое
+                        element.replaceWith(
+                            ...Array.from(element.childNodes)
+                        );
+                    });
+                });
+
+
+                // 3. Преобразуем все заголовки в обычные абзацы
+                doc.body.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
+                    const paragraph = doc.createElement("p");
+
+                    while (heading.firstChild) {
+                        paragraph.appendChild(heading.firstChild);
+                    }
+
+                    heading.replaceWith(paragraph);
+                });
+
+                // 4. Удаляем CSS-оформление и служебные атрибуты
+                doc.body.querySelectorAll("*").forEach((element) => {
+                    element.removeAttribute("style");
+                    element.removeAttribute("class");
+                    element.removeAttribute("id");
+                    element.removeAttribute("color");
+                    element.removeAttribute("face");
+                    element.removeAttribute("size");
+
+                    Array.from(element.attributes).forEach((attribute) => {
+                        if (
+                            attribute.name.startsWith("data-") ||
+                            attribute.name.startsWith("on")
+                        ) {
+                            element.removeAttribute(attribute.name);
+                        }
+                    });
+                });
+
+                // 5. Удаляем таблицы стилей и скрипты
+                doc.querySelectorAll("style, script").forEach((element) => {
+                    element.remove();
+                });
+
                 return doc.body.innerHTML;
             },
 
             clipboardTextParser: (text, $context, plain, view) => {
+                // 6. Обрабатываем обычный текст из буфера обмена
                 const lines = text.split(/\r\n|\r|\n/);
 
                 const paragraphs = lines.map((line) => {
