@@ -104,7 +104,9 @@ function Sidebar({ user }: SidebarProps) {
                     }}
                 ></i>
 
-                <h4 className="m-0 fw-normal">{user?.last_name} {user?.first_name}</h4>
+                <h4 className="m-0 fw-normal">
+                    {user ? `${user.first_name} ${user.last_name}`.trim() || user.username : "Гость"}
+                </h4>
             </div>
         </div>
     );
