@@ -6,9 +6,10 @@ import type { CurrentUser } from "../../types/auth";
 
 interface SidebarProps {
     user: CurrentUser | null;
+    handleLogout: () => void;
 }
 
-function Sidebar({ user }: SidebarProps) {
+function Sidebar({ user, handleLogout }: SidebarProps) {
     return (
         <div className="bg-white sticky-top vh-100 d-flex flex-column">
             <div className="px-3">
@@ -95,57 +96,71 @@ function Sidebar({ user }: SidebarProps) {
             </div>
 
             <div className="dropup mt-auto mb-4 mx-4">
-
                 <button
-                    className="custom-blue-bg-color rounded py-3 px-3 w-100 border-0 text-center d-flex flex-row justify-content-center align-items-center gap-4"
+                    className="custom-blue-bg-color rounded-3 py-3 px-3 w-100 border-0 d-flex align-items-center gap-3 text-start"
                     type="button"
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                 >
-                    <i
-                        className="bi bi-person-circle"
+                    {/* Avatar */}
+                    <div
+                        className="rounded-circle bg-white d-flex align-items-center justify-content-center flex-shrink-0"
                         style={{
-                            fontSize: "40px",
-                            lineHeight: 1,
-                            flexShrink: 0,
+                            width: "46px",
+                            height: "46px",
                         }}
-                    ></i>
+                    >
+                        <i
+                            className="bi bi-person-fill"
+                            style={{
+                                fontSize: "27px",
+                                color: "#426B9C",
+                            }}
+                        />
+                    </div>
 
-                    <h4 className="m-0 fw-normal">
-                        {user
-                            ? `${user.first_name} ${user.last_name}`.trim() || user.username
-                            : "Гость"}
-                    </h4>
+                    {/* User information */}
+                    <div className="flex-grow-1 overflow-hidden">
+                        <div className="fw-semibold text-truncate">
+                            {user
+                                ? `${user.first_name} ${user.last_name}`.trim() || user.username
+                                : "Гость"}
+                        </div>
+
+                        <small className="text-muted">
+                            {user ? "Администратор" : "Не авторизован"}
+                        </small>
+                    </div>
+
+                    {/* Dropdown icon */}
+                    <i className="bi bi-chevron-up small text-secondary"></i>
 
                 </button>
 
-                <ul className="dropdown-menu w-100 shadow border-0 mb-2">
+                <ul className="dropdown-menu w-100 shadow border-0 rounded-3 mb-2 py-2">
 
-                    <li>
-                        <button className="dropdown-item py-2" type="button">
-                            <i className="bi bi-person me-2"></i>
-                            Профиль
-                        </button>
-                    </li>
-
-                    <li>
-                        <button className="dropdown-item py-2" type="button">
-                            <i className="bi bi-gear me-2"></i>
-                            Настройки
-                        </button>
-                    </li>
-
-                    <li><hr className="dropdown-divider" /></li>
-
-                    <li>
-                        <button
-                            className="dropdown-item py-2 text-danger"
-                            type="button"
-                        >
-                            <i className="bi bi-box-arrow-right me-2"></i>
-                            Выйти
-                        </button>
-                    </li>
+                    {user ? (
+                        <li>
+                            <button
+                                className="dropdown-item py-2 text-danger"
+                                type="button"
+                                onClick={handleLogout}
+                            >
+                                <i className="bi bi-box-arrow-right me-2"></i>
+                                Выйти
+                            </button>
+                        </li>
+                    ) : (
+                        <li>
+                            <NavLink
+                                to="/login"
+                                className="dropdown-item py-2"
+                            >
+                                <i className="bi bi-box-arrow-in-right me-2"></i>
+                                Войти
+                            </NavLink>
+                        </li>
+                    )}
 
                 </ul>
 

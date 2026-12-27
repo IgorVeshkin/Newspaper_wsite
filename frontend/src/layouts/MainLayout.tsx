@@ -1,4 +1,4 @@
-import { Outlet } from "react-router";
+import { Outlet, useNavigate } from "react-router";
 import Sidebar from "../components/sidebar/Sidebar";
 
 import { useEffect, useState } from "react";
@@ -6,10 +6,13 @@ import { getCurrentUser, isAuthenticated } from "../api/auth";
 
 import type { CurrentUser } from "../types/auth";
 
+import { logout } from "../api/auth";
+
 
 function MainLayout() {
 
     const [user, setUser] = useState<CurrentUser | null>(null);
+    const navigate = useNavigate();
 
     useEffect(() => {
         if (!isAuthenticated()) return;
@@ -27,11 +30,21 @@ function MainLayout() {
     }, []);
 
 
+    const handleLogout = () => {
+
+        logout();
+        setUser(null);
+        navigate("/", { replace: true });
+
+    }
+
+
     return (
         <section className="d-flex flex-row min-vh-100">
 
             <Sidebar 
                 user={user}
+                handleLogout={handleLogout}
             />
 
             <main
