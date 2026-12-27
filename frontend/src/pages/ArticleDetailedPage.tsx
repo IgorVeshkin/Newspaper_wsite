@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router";
+import { useParams, useNavigate, useOutletContext } from "react-router";
+
+import type { MainLayoutContext } from "../types/layout";
 
 import {
     getArticleByUuid
@@ -17,6 +19,8 @@ import { Link } from "react-router";
 function ArticleDetailedPage() {
 
     const { articleId } = useParams();
+
+    const { user } = useOutletContext<MainLayoutContext>();
 
     const [article, setArticle] = useState<ArticleDetail | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
@@ -68,7 +72,7 @@ function ArticleDetailedPage() {
     return (
         <main className="article-detailed-page">
             
-            <div className="d-flex flex-row justify-content-between">
+            <div className={`d-flex flex-row justify-content-${user ? "between" : "start"}`}>
             <button
                 className="btn btn-outline-primary article-back-btn d-flex flex-row gap-2"
                 onClick={handleGoBack}
@@ -77,13 +81,15 @@ function ArticleDetailedPage() {
                 <span>Назад</span>
             </button>
 
-            <Link
-                to={`/articles/${article.uuid}/edit`}
-                className="btn btn-primary"
-            >
-                <i className="bi bi-pencil me-2"></i>
-                Редактировать
-            </Link>
+            {user &&
+                <Link
+                    to={`/articles/${article.uuid}/edit`}
+                    className="btn btn-primary"
+                >
+                    <i className="bi bi-pencil me-2"></i>
+                    Редактировать
+                </Link>
+            }
 
             </div>
 

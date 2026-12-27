@@ -1,11 +1,15 @@
 
 import { useState, useEffect } from "react";
-import { Link } from "react-router";
+import { Link, useOutletContext } from "react-router";
+
+import MainLayout from "../layouts/MainLayout";
 
 import "./ArticlesPage.css";
 
 import { type Article } from "../types/api";
 import { getArticles } from "../api/articles";
+import type { MainLayoutContext } from "../types/layout";
+
 
 // interface Article {
 //     id: number;
@@ -83,6 +87,9 @@ import { getArticles } from "../api/articles";
 // const ARTICLES_PER_PAGE = 4;
 
 function ArticlesPage() {
+
+    const { user } = useOutletContext<MainLayoutContext>();
+
     // const [currentPage, setCurrentPage] = useState(1);
 
     const [articles, setArticles] = useState<Article[]>([]);
@@ -186,8 +193,8 @@ function ArticlesPage() {
                             <div className="col-lg-8">
                                 <div className="card-body p-4 d-flex flex-column h-100">
 
-                                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                                        <span className={`badge ${
+                                    <div className={`d-flex flex-wrap justify-content-${user ? "between" : "start"} align-items-center gap-2 mb-3`}>
+                                        { user && <span className={`badge ${
                                             article.status === "published"
                                                 ? "bg-success-subtle text-success"
                                                 : ( article.status === "ready" 
@@ -196,6 +203,7 @@ function ArticlesPage() {
                                         }`}>
                                             {article.status === "published" ? "Опубликовано" : article.status == "ready" ? "Готов к публикации" : "Черновик"}
                                         </span>
+                                        }
 
                                         <span className="small text-secondary">
                                             <i className="bi bi-calendar3 me-2"></i>

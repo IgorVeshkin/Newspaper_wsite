@@ -56,7 +56,7 @@ function MainLayout() {
                     minWidth: 0,
                 }}
             >
-                <Outlet />
+                <Outlet context={{ user }} />
             </main>
 
         </section>
