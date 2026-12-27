@@ -11,7 +11,7 @@ interface SidebarProps {
 
 function Sidebar({ user, handleLogout }: SidebarProps) {
     return (
-        <div className="bg-white sticky-top vh-100 d-flex flex-column">
+        <div className="bg-white sticky-top vh-100 d-flex flex-column flex-shrink-0">
             <div className="px-3">
                 <h2 className="px-3 mt-4">Мокшень Правда</h2>
 
@@ -45,38 +45,21 @@ function Sidebar({ user, handleLogout }: SidebarProps) {
                         </NavLink>
                     </li>
 
-                    <li>
-                        <NavLink
-                            to="/profile"
-                            className={({ isActive }) =>
-                                `btn text-start w-100 fw-medium font-size-nav-bar d-flex justify-content-between align-items-center ${
-                                    isActive ? "" : ""
-                                }`
-                            }
-                        >
-                            <span>
-                                <i className="bi bi-person me-2"></i>
-                                Личный кабинет
-                            </span>
-                            <span className="badge bg-secondary-subtle notification-count-text-color rounded-pill">
-                                2
-                            </span>
-                        </NavLink>
-                    </li>
-
-                    <li>
-                        <NavLink
-                            to="/dashboard"
-                            className={({ isActive }) =>
-                                `btn text-start w-100 fw-medium font-size-nav-bar ${
-                                    isActive ? "" : ""
-                                }`
-                            }
-                        >
-                            <i className="bi bi-grid me-2"></i>
-                            Панель управления
-                        </NavLink>
-                    </li>
+                    {user &&
+                        (<li>
+                            <NavLink
+                                to="/dashboard"
+                                className={({ isActive }) =>
+                                    `btn text-start w-100 fw-medium font-size-nav-bar ${
+                                        isActive ? "" : ""
+                                    }`
+                                }
+                            >
+                                <i className="bi bi-grid me-2"></i>
+                                Панель управления
+                            </NavLink>
+                        </li>)
+                    }
 
                     <li>
                         <NavLink

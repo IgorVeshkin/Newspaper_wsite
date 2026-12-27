@@ -138,7 +138,7 @@ function ArticlesPage() {
                 <div>
                     <h1 className="mb-2">Статьи</h1>
                     <p className="text-secondary mb-0">
-                        Последние публикации нашей редакции
+                        Все публикации нашей редакции
                     </p>
                 </div>
 

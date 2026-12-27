@@ -40,7 +40,7 @@ function MainLayout() {
 
 
     return (
-        <section className="d-flex flex-row min-vh-100">
+        <section className="d-flex flex-row min-vh-100 align-items-stretch">
 
             <Sidebar 
                 user={user}
@@ -52,6 +52,8 @@ function MainLayout() {
                 style={{
                     backgroundColor: "#F8F8FB",
                     minHeight: "100vh",
+                    flex: "1 1 auto",
+                    minWidth: 0,
                 }}
             >
                 <Outlet />
