@@ -1,6 +1,11 @@
 import { Link } from "react-router";
 import "./DashboardPage.css";
 
+import { useState, useEffect } from "react";
+
+import type { DashboardStats } from "../types/api";
+import { getDashboardData } from "../api/dashboard";
+
 const articles = [
     {
         id: 1,
@@ -29,6 +34,39 @@ const articles = [
 ];
 
 function DashboardPage() {
+    const [dashboard, setDashboard] = useState<DashboardStats | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchDashboard = async () => {
+            try {
+                const data = await getDashboardData();
+                setDashboard(data);
+            } catch (error) {
+                console.error("Ошибка загрузки Dashboard:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchDashboard();
+    }, []);
+
+    // Во время загрузки отображается анимация
+    if (loading) {
+        return <div className="text-center py-5">
+            <div className="spinner-border text-primary" />
+        </div>;
+    }
+
+    if (!dashboard) {
+        return <div className="alert alert-danger">
+            Не удалось загрузить данные панели управления.
+        </div>;
+    }
+
+
+
     return (
         <div className="home-page">
 
@@ -60,7 +98,7 @@ function DashboardPage() {
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-file-text fs-4 text-primary"></i>
-                            <h2 className="mt-3 mb-1">24</h2>
+                            <h2 className="mt-3 mb-1">{dashboard.total}</h2>
                             <p className="text-secondary mb-0">
                                 Всего статей
                             </p>
@@ -73,7 +111,7 @@ function DashboardPage() {
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-check-circle fs-4 text-success"></i>
-                            <h2 className="mt-3 mb-1">18</h2>
+                            <h2 className="mt-3 mb-1">{dashboard.published}</h2>
                             <p className="text-secondary mb-0">
                                 Опубликовано
                             </p>
@@ -86,7 +124,7 @@ function DashboardPage() {
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-send fs-4 text-info"></i>
-                            <h2 className="mt-3 mb-1">3</h2>
+                            <h2 className="mt-3 mb-1">{dashboard.ready}</h2>
                             <p className="text-secondary mb-0">
                                 Готовы к публикации
                             </p>
@@ -99,7 +137,7 @@ function DashboardPage() {
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-file-earmark fs-4 text-warning"></i>
-                            <h2 className="mt-3 mb-1">3</h2>
+                            <h2 className="mt-3 mb-1">{dashboard.drafts}</h2>
                             <p className="text-secondary mb-0">
                                 Черновики
                             </p>

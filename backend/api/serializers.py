@@ -187,3 +187,32 @@ class CurrentUserSerializer(serializers.ModelSerializer):
             "is_staff",
         ]
         read_only_fields = fields
+
+
+# class DashboardArticleSerializer(serializers.ModelSerializer):
+#     author_name = serializers.SerializerMethodField()
+
+#     create_date = RussianDateTimeField(
+#         format="%d %B %Y",
+#         read_only=True
+#     )
+
+#     update_date = RussianDateTimeField(
+#         format="%d %B %Y",
+#         read_only=True
+#     )
+
+#     class Meta:
+#         model = Article
+#         fields = [
+#             "uuid",
+#             "title",
+#             "cover_image",
+#             "status",
+#             "create_date",
+#             "update_date",
+#             "author_name",
+#         ]
+
+#     def get_author_name(self, obj):
+#         return f"{obj.author.last_name} {obj.author.first_name} {obj.author.patronymic}".strip()

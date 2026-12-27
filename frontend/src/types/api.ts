@@ -39,3 +39,10 @@ export interface Author {
     last_name: string;
     patronymic: string;
 }
+
+export interface DashboardStats {
+    total: number;
+    published: number;
+    ready: number;
+    drafts: number;
+}

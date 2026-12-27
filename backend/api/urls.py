@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
 
-from .views import ArticleViewSet, ArticleManagementViewSet, AuthorViewSet, CurrentUserView
+from .views import ArticleViewSet, ArticleManagementViewSet, AuthorViewSet, CurrentUserView, DashboardGenericViewSet
 
 from django.urls import path, include
 
@@ -34,6 +34,13 @@ router.register(
     r"authors",
     AuthorViewSet,
     basename="authors"
+)
+
+# Данные для панели управления (dashboard) только для администратора 
+router.register(
+    r"manage/dashboard",
+    DashboardGenericViewSet,
+    basename="dashboard",
 )
 
 

@@ -14,6 +14,7 @@ from .serializers import (
     ArticleManagementSerializer,
     AuthorSerializer,
     CurrentUserSerializer,
+    # DashboardArticleSerializer
 )
 
 from rest_framework.response import Response
@@ -25,6 +26,8 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import AdminTokenObtainPairSerializer
 
 from rest_framework.views import APIView
+
+from django.db.models import Count, Q
 
 
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
@@ -126,3 +129,36 @@ class CurrentUserView(APIView):
         serializer = CurrentUserSerializer(request.user)
 
         return Response(serializer.data)
+
+
+class DashboardGenericViewSet(viewsets.GenericViewSet):
+    http_method_names = ["get", "head", "options"] # Ограничения (только GET-запрос)
+
+    permission_classes = [IsAdminUser]
+
+    def list(self, request):
+        stats = Article.objects.aggregate(
+            total=Count("uuid"),
+            published=Count("uuid", filter=Q(status=Article.Status.PUBLISHED)),
+            ready=Count("uuid", filter=Q(status=Article.Status.READY)),
+            drafts=Count("uuid", filter=Q(status=Article.Status.DRAFT)),
+        )
+
+        # latest_articles = (
+        #     Article.objects
+        #     .select_related("author")
+        #     .order_by("-update_date")[:5]
+        # )
+
+        # serializer = DashboardArticleSerializer(
+        #     latest_articles,
+        #     many=True,
+        #     context={"request": request},
+        # )
+
+        return Response(stats)
+
+        # {
+        # "stats": stats,
+        # "latest_articles": serializer.data,
+        # }
