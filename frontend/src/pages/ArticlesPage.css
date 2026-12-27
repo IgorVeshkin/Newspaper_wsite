@@ -1,24 +1,45 @@
-
+/* Main page */
 .articles-page {
     width: 100%;
 }
 
+
+/* Articles list width */
+.articles-list {
+    width: 100%;
+    max-width: 1600px;
+    margin-inline: auto;
+}
+
+
+/* Article card */
 .article-card {
+    height: 290px;
     overflow: hidden;
     transition: box-shadow 0.2s ease;
 }
+
 
 .article-card:hover {
     box-shadow: 0 5px 18px rgba(0, 0, 0, 0.08) !important;
 }
 
+
+/* Bootstrap row */
+.article-card > .row {
+    height: 100%;
+}
+
+
+/* Image */
 .article-image-wrapper {
     position: relative;
     height: 100%;
-    min-height: 250px;
+    min-height: 0;
     background-color: #eef0f4;
     overflow: hidden;
 }
+
 
 .article-image-placeholder {
     position: absolute;
@@ -41,22 +62,49 @@
 }
 
 .article-image {
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 1;
     display: block;
     width: 100%;
     height: 100%;
-    min-height: 250px;
     object-fit: cover;
 }
 
-.article-description {
-    line-height: 1.7;
+
+/* Article information */
+.article-card .card-body {
+    height: 100%;
+    overflow: hidden;
 }
 
+
+.article-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+
+.article-description {
+    line-height: 1.7;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+
+    overflow: hidden;
+}
+
+
+/* Pagination */
 .articles-page .pagination {
     gap: 5px;
 }
+
 
 .articles-page .page-link {
     border-radius: 6px;
@@ -66,17 +114,25 @@
     text-align: center;
 }
 
+
 .articles-page .page-item.active .page-link {
     background-color: #0d6efd;
     border-color: #0d6efd;
     color: white;
 }
 
+
 .articles-page .page-item.disabled .page-link {
     background-color: #f8f9fa;
 }
 
+
+/* Tablet and mobile */
 @media (max-width: 991px) {
+   .article-card {
+        height: auto;
+    } 
+    
     .article-image-wrapper {
         height: 230px;
         min-height: 230px;
@@ -84,6 +140,9 @@
 
     .article-image {
         height: 230px;
-        min-height: 230px;
+    }
+
+    .article-card .card-body {
+        height: auto;
     }
 }

@@ -153,13 +153,13 @@ function ArticlesPage() {
             </div>
 
             {/* Articles list */}
-            <div className="d-flex flex-column gap-4">
+            <div className="articles-list d-flex flex-column gap-4">
                 {articles.map((article) => (
                     <article
                         key={article.uuid}
                         className="card article-card border-0 shadow-sm rounded-4"
                     >
-                        <div className="row g-0">
+                        <div className="row g-0 h-100">
 
                             {/* Article image */}
                             <div className="col-lg-4">
@@ -203,7 +203,7 @@ function ArticlesPage() {
                                         </span>
                                     </div>
 
-                                    <h2 className="h4 mb-3">
+                                    <h2 className="h4 mb-3 article-title">
                                         {article.title}
                                     </h2>
 
