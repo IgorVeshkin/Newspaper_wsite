@@ -71,7 +71,7 @@ function DashboardPage() {
         <div className="home-page">
 
             {/* Header */}
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1 className="fw-semibold mb-1">
                         Панель управления
@@ -94,7 +94,7 @@ function DashboardPage() {
             <div className="row g-3 mb-5">
 
                 {/* Total articles */}
-                <div className="col-md-3">
+                <div className="col-12 col-sm-6 col-xl-3">
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-file-text fs-4 text-primary"></i>
@@ -107,7 +107,7 @@ function DashboardPage() {
                 </div>
 
                 {/* Published */}
-                <div className="col-md-3">
+                <div className="col-12 col-sm-6 col-xl-3">
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-check-circle fs-4 text-success"></i>
@@ -120,7 +120,7 @@ function DashboardPage() {
                 </div>
 
                 {/* Ready for publication */}
-                <div className="col-md-3">
+                <div className="col-12 col-sm-6 col-xl-3">
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-send fs-4 text-info"></i>
@@ -133,7 +133,7 @@ function DashboardPage() {
                 </div>
 
                 {/* Drafts */}
-                <div className="col-md-3">
+                <div className="col-12 col-sm-6 col-xl-3">
                     <div className="card border-0 shadow-sm rounded-3 h-100">
                         <div className="card-body p-4">
                             <i className="bi bi-file-earmark fs-4 text-warning"></i>
@@ -160,7 +160,7 @@ function DashboardPage() {
             </div>
 
             {/* Search */}
-            <div className="input-group mb-4">
+            <div className="input-group dashboard-search mb-4">
                 <span className="input-group-text bg-white border-end-0">
                     <i className="bi bi-search text-secondary"></i>
                 </span>
