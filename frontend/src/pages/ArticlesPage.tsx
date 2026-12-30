@@ -95,6 +95,11 @@ function ArticlesPage() {
     const [articles, setArticles] = useState<Article[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
 
+    const [searchQuery, setSearchQuery] = useState("");
+    const [statusFilter, setStatusFilter] = useState<
+        Article["status"] | "all"
+    >("all");
+
     // const totalPages = Math.ceil(articles.length / ARTICLES_PER_PAGE);
 
     // const startIndex = (currentPage - 1) * ARTICLES_PER_PAGE;
@@ -161,6 +166,46 @@ function ArticlesPage() {
 
             {/* Articles list */}
             <div className="articles-list d-flex flex-column gap-4">
+
+
+                {/* Search and filters */}
+                <div className="articles-filters">
+
+                    {/* Search */}
+                    <div className="input-group flex-grow-1">
+                        <span className="input-group-text bg-white border-end-0">
+                            <i className="bi bi-search text-secondary"></i>
+                        </span>
+
+                        <input
+                            type="search"
+                            className="form-control border-start-0"
+                            placeholder="Поиск по названию, содержанию или автору..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                    </div>
+
+                    {/* Status filter */}
+                    {user && (
+                        <select
+                            className="form-select articles-status-filter"
+                            value={statusFilter}
+                            onChange={(e) =>
+                                setStatusFilter(e.target.value as Article["status"] | "all")
+                            }
+                        >
+                            <option value="all">Все статусы</option>
+                            <option value="draft">Черновик</option>
+                            <option value="ready">Готов к публикации</option>
+                            <option value="published">Опубликовано</option>
+                        </select>
+                    )}
+
+                </div>
+
+
+                {/* Articles */}
                 {articles.map((article) => (
                     <article
                         key={article.uuid}
