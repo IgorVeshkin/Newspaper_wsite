@@ -91,6 +91,9 @@
 .article-description {
     line-height: 1.7;
 
+    height: calc(1.7em * 3);
+    min-height: calc(1.7em * 3);
+
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
