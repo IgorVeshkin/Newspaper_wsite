@@ -29,6 +29,8 @@ from rest_framework.views import APIView
 
 from django.db.models import Count, Q
 
+from .pagination import ArticlesPagination
+
 
 class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -40,6 +42,8 @@ class ArticleViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
 
     lookup_field = "uuid"
+
+    pagination_class = ArticlesPagination
 
 
     # Фильтрация статей для пользователей и администратора

@@ -12,6 +12,16 @@ export interface Article {
     status: "published" | "ready" | "draft";
 }
 
+export interface PaginatedResponse<T> {
+    count: number;
+    current_page: number;
+    total_pages: number;
+    page_size: number;
+    next: string | null;
+    previous: string | null;
+    results: T[];
+}
+
 export interface ArticleDetail {
     uuid: string;
     title: string;

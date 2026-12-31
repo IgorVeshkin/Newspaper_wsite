@@ -1,98 +1,33 @@
-
-import { useState, useEffect } from "react";
-import { Link, useOutletContext } from "react-router";
-
-import MainLayout from "../layouts/MainLayout";
+import { useState, useEffect, useRef } from "react";
+import { Link, useOutletContext, useSearchParams  } from "react-router";
 
 import "./ArticlesPage.css";
 
-import { type Article } from "../types/api";
+import type { Article, PaginatedResponse } from "../types/api";
 import { getArticles } from "../api/articles";
 import type { MainLayoutContext } from "../types/layout";
 
+import LoadingSpinner from "../components/LoadingSpinner";
 
-// interface Article {
-//     id: number;
-//     title: string;
-//     content: string;
-//     image: string | null;
-//     // category: string;
-//     author: string;
-//     date: string;
-// }
-
-// const articles: Article[] = [
-//     {
-//         id: 1,
-//         title: "Технологии, которые меняют наш мир",
-//         content:
-//             "Современные технологии стремительно развиваются и оказывают влияние практически на все сферы нашей жизни. Разберём основные тенденции и перспективы.",
-//         image: "/images/article1.jpg",
-//         category: "Технологии",
-//         author: "Иван Иванов",
-//         date: "15.12.2026",
-//     },
-//     {
-//         id: 2,
-//         title: "Последние события в мире науки",
-//         content:
-//             "Научное сообщество продолжает удивлять новыми открытиями. Рассказываем о наиболее интересных исследованиях и достижениях.",
-//         image: null,
-//         category: "Наука",
-//         author: "Анна Петрова",
-//         date: "12.12.2026",
-//     },
-//     {
-//         id: 3,
-//         title: "Культурная жизнь: главные события месяца",
-//         content:
-//             "Выставки, фестивали, премьеры и другие события культурной жизни, которые заслуживают внимания.",
-//         image: "/images/article3.jpg",
-//         category: "Культура",
-//         author: "Мария Соколова",
-//         date: "10.12.2026",
-//     },
-//     {
-//         id: 4,
-//         title: "Как меняется современное образование",
-//         content:
-//             "Новые образовательные технологии, дистанционное обучение и перспективы развития системы образования.",
-//         image: null,
-//         category: "Образование",
-//         author: "Алексей Смирнов",
-//         date: "08.12.2026",
-//     },
-//     {
-//         id: 5,
-//         title: "Экология и будущее нашей планеты",
-//         content:
-//             "Почему вопросы экологии становятся всё важнее и какие решения могут помочь сохранить окружающую среду.",
-//         image: "/images/article5.jpg",
-//         category: "Общество",
-//         author: "Елена Волкова",
-//         date: "05.12.2026",
-//     },
-//     {
-//         id: 6,
-//         title: "Главные спортивные события недели",
-//         content:
-//             "Обзор наиболее значимых спортивных событий, результатов соревнований и новостей из мира спорта.",
-//         image: null,
-//         category: "Спорт",
-//         author: "Дмитрий Орлов",
-//         date: "02.12.2026",
-//     },
-// ];
-
-// const ARTICLES_PER_PAGE = 4;
 
 function ArticlesPage() {
 
     const { user } = useOutletContext<MainLayoutContext>();
 
-    // const [currentPage, setCurrentPage] = useState(1);
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const currentPage = Number(searchParams.get("page") || 1);
+    const [totalPages, setTotalPages] = useState(1);
 
     const [articles, setArticles] = useState<Article[]>([]);
+
+    // Загрузка статей
+    const [articlesLoading, setArticlesLoading] = useState<boolean>(false);
+
+    // Первая загрузка страницы, данные сохраняются между ре-рендерами страницы
+    const isInitialLoad = useRef(true);
+
+    // Загрузка всей страницы
     const [loading, setLoading] = useState<boolean>(true);
 
     const [searchQuery, setSearchQuery] = useState("");
@@ -100,33 +35,62 @@ function ArticlesPage() {
         Article["status"] | "all"
     >("all");
 
-    // const totalPages = Math.ceil(articles.length / ARTICLES_PER_PAGE);
 
-    // const startIndex = (currentPage - 1) * ARTICLES_PER_PAGE;
+    // Автоматическое добавление параметра url при открытии ArticlesPage 
+    useEffect(() => {
+        if (!searchParams.has("page")) {
+            const params = new URLSearchParams(searchParams);
+            params.set("page", "1");
 
-    // const currentArticles = articles.slice(
-    //     startIndex,
-    //     startIndex + ARTICLES_PER_PAGE
-    // );
+            setSearchParams(params, { replace: true });
+        }
+    }, [searchParams, setSearchParams]);
 
+
+    // Загрузка данных статей для текущей страницы пагинации
     useEffect(() => {
 
         const fetchArticles = async () => {
+
+            // Проверка на первичную загрузку страницы
+            if (isInitialLoad.current) {
+                setLoading(true);
+            } else {
+                setArticlesLoading(true);
+            }
+
             try {
-                const data = await getArticles();
-                setArticles(data);
+                
+                const data : PaginatedResponse<Article> = await getArticles(currentPage);
+                setArticles(data?.results);
+                setTotalPages(data?.total_pages);
+
             } catch (error) {
                 console.error("Error loading articles:", error);
             } finally {
                 setLoading(false);
+                setArticlesLoading(false);
+                isInitialLoad.current = false;
             }
         };
 
         fetchArticles();
 
-    }, []);
+    }, [currentPage]);
 
-    if (loading) return <p>Загрузка...</p>;
+
+    const changePage = (page: number) => {
+        setSearchParams(params => {
+            params.set("page", String(page));
+            return params;
+        });
+    };
+
+    if (loading) {
+        return (
+            <LoadingSpinner />
+        );
+    }
 
 
 
@@ -204,9 +168,14 @@ function ArticlesPage() {
 
                 </div>
 
-
                 {/* Articles */}
-                {articles.map((article) => (
+                {articlesLoading ? (
+                    <LoadingSpinner />
+                )
+
+                :
+                
+                (articles.map((article) => (
                     <article
                         key={article.uuid}
                         className="card article-card border-0 shadow-sm rounded-4"
@@ -298,33 +267,37 @@ function ArticlesPage() {
 
                         </div>
                     </article>
-                ))}
+                )))
+
+                }
             </div>
 
             {/* Pagination */}
-            {/* totalPages > 1 && (
+            {totalPages > 1 && (
                 <nav
                     className="d-flex justify-content-center mt-5"
                     aria-label="Навигация по страницам"
                 >
                     <ul className="pagination">
 
-                        <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+                        {/* Previous page */}
+                        <li className={`page-item ${currentPage <= 1 ? "disabled" : ""}`}>
                             <button
                                 type="button"
                                 className="page-link"
-                                onClick={() => setCurrentPage((page) => page - 1)}
-                                disabled={currentPage === 1}
+                                onClick={() => changePage(currentPage - 1)}
+                                disabled={currentPage <= 1}
                                 aria-label="Предыдущая страница"
                             >
                                 <i className="bi bi-chevron-left"></i>
                             </button>
                         </li>
 
+                        {/* Page numbers */}
                         {Array.from(
                             { length: totalPages },
                             (_, index) => index + 1
-                        ).map((page) => (
+                        ).map(page => (
                             <li
                                 key={page}
                                 className={`page-item ${currentPage === page ? "active" : ""}`}
@@ -332,7 +305,7 @@ function ArticlesPage() {
                                 <button
                                     type="button"
                                     className="page-link"
-                                    onClick={() => setCurrentPage(page)}
+                                    onClick={() => changePage(page)}
                                     aria-current={currentPage === page ? "page" : undefined}
                                 >
                                     {page}
@@ -340,12 +313,13 @@ function ArticlesPage() {
                             </li>
                         ))}
 
-                        <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
+                        {/* Next page */}
+                        <li className={`page-item ${currentPage >= totalPages ? "disabled" : ""}`}>
                             <button
                                 type="button"
                                 className="page-link"
-                                onClick={() => setCurrentPage((page) => page + 1)}
-                                disabled={currentPage === totalPages}
+                                onClick={() => changePage(currentPage + 1)}
+                                disabled={currentPage >= totalPages}
                                 aria-label="Следующая страница"
                             >
                                 <i className="bi bi-chevron-right"></i>
@@ -354,7 +328,7 @@ function ArticlesPage() {
 
                     </ul>
                 </nav>
-            )*/}
+            )}
 
         </div>
     );

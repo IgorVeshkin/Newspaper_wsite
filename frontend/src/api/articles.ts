@@ -1,13 +1,17 @@
 import axiosInstance from "./axiosInstance";
 
-import type { Article, ArticleDetail, ArticleFormData } from "../types/api";
+import type { Article, ArticleDetail, ArticleFormData, PaginatedResponse } from "../types/api";
 
 
 // Получение данных статей (список)
-export const getArticles = async (): Promise<Article[]> => {
-    const response = await axiosInstance.get("articles/");
+export const getArticles = async (page: number = 1): Promise<PaginatedResponse<Article>> => {
+    const response = await axiosInstance.get(
+        "articles/", 
+        {
+            params: { page }
+        });
 
-    return response.data.results ?? response.data;
+    return response.data;
 };
 
 
