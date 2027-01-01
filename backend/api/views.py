@@ -94,7 +94,7 @@ class ArticleManagementViewSet(viewsets.ModelViewSet):
     lookup_field = "uuid"
 
     def perform_create(self, serializer):
-        serializer.save(added_by=None)
+        serializer.save(added_by=self.request.user)
 
 
     def create(self, request, *args, **kwargs):
