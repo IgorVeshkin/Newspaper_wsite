@@ -6,6 +6,8 @@ import { useState, useEffect } from "react";
 import type { DashboardStats } from "../types/api";
 import { getDashboardData } from "../api/dashboard";
 
+import LoadingSpinner from "../components/LoadingSpinner";
+
 const articles = [
     {
         id: 1,
@@ -54,9 +56,7 @@ function DashboardPage() {
 
     // Во время загрузки отображается анимация
     if (loading) {
-        return <div className="text-center py-5">
-            <div className="spinner-border text-primary" />
-        </div>;
+        return <LoadingSpinner />;
     }
 
     if (!dashboard) {
