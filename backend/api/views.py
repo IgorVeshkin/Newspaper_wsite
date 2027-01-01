@@ -166,3 +166,21 @@ class DashboardGenericViewSet(viewsets.GenericViewSet):
         # "stats": stats,
         # "latest_articles": serializer.data,
         # }
+
+   
+class ArticleStatusViewSet(viewsets.ViewSet):
+    """
+    Получение списка возможных статусов для статьи
+    """
+    permission_classes = [AllowAny]
+
+    def list(self, request):
+        statuses = [
+            {
+                "title": title,
+                "status": status,
+            }
+            for status, title in Article.Status.choices
+        ]
+
+        return Response(statuses)

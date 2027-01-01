@@ -50,6 +50,13 @@ export interface Author {
     patronymic: string;
 }
 
+export type ArticleStatus = "draft" | "ready" | "published";
+
+export interface ArticleStatusOption {
+    title: string;
+    status: ArticleStatus;
+}
+
 export interface DashboardStats {
     total: number;
     published: number;

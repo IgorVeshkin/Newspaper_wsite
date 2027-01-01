@@ -13,10 +13,8 @@ import {
 
 import type { JSONContent } from "@tiptap/core";
 
-import { getAuthors } from "../api/authors";
-import type { Author } from "../types/api";
-
-type ArticleStatus = "draft" | "ready" | "published";
+import { getAuthors, getArticleStatuses } from "../api/authors";
+import type { Author, ArticleStatusOption, ArticleStatus } from "../types/api";
 
 
 function ArticleCreateEditPage() {
@@ -50,6 +48,7 @@ function ArticleCreateEditPage() {
   const [authors, setAuthors] = useState<Author[]>([]);
   const [author, setAuthor] = useState("");
 
+  const [statusOptions, setStatusOptions] = useState<ArticleStatusOption[]>([]);
   const [status, setStatus] = useState<ArticleStatus>("draft");
 
   const [existingCoverImage, setExistingCoverImage] =
@@ -57,28 +56,39 @@ function ArticleCreateEditPage() {
 
   const [loadingArticle, setLoadingArticle] = useState(false);
 
-  const [loadingAuthors, setLoadingAuthors] = useState(true);
+  const [loadingDataOptions, setLoadingDataOptions] = useState(true);
 
   const [saving, setSaving] = useState<boolean>(false);
 
-   // Загрузка списка авторов
+    // Загрузка списка авторов и списка статусов документов
     useEffect(() => {
-        const fetchAuthors = async () => {
+        const fetchDataOptions = async () => {
             try {
-                setLoadingAuthors(true);
 
-                const data = await getAuthors();
+                setLoadingDataOptions(true);
 
-                setAuthors(data);
+                const [authorsData, statusesData] = await Promise.all([
+                    getAuthors(),
+                    getArticleStatuses()
+                ]);
+
+
+                setAuthors(authorsData);
+                setStatusOptions(statusesData);
+
             } catch (error) {
-                console.error("Ошибка загрузки авторов:", error);
-                alert("Не удалось загрузить список авторов");
+
+                console.error("Ошибка загрузки данных:", error);
+                alert("Не удалось загрузить необходимые данные");
+
             } finally {
-                setLoadingAuthors(false);
+
+                setLoadingDataOptions(false);
+
             }
         };
 
-        fetchAuthors();
+        fetchDataOptions();
     }, []);
 
   useEffect(() => {
@@ -257,10 +267,10 @@ const handleSave = async () => {
                     className="form-select"
                     value={author}
                     onChange={(e) => setAuthor(e.target.value)}
-                    disabled={loadingAuthors}
+                    disabled={loadingDataOptions}
                 >
                     <option value="">
-                        {loadingAuthors
+                        {loadingDataOptions
                             ? "Загрузка авторов..."
                             : "Выберите автора"}
                     </option>
@@ -272,7 +282,7 @@ const handleSave = async () => {
                     ))}
                 </select>
 
-                {!loadingAuthors && authors.length === 0 && (
+                {!loadingDataOptions && authors.length === 0 && (
                     <small className="text-danger">
                         Список авторов пуст
                     </small>
@@ -293,9 +303,11 @@ const handleSave = async () => {
                         setStatus(e.target.value as ArticleStatus)
                     }
                 >
-                    <option value="draft">Черновик</option>
-                    <option value="ready">Готова к публикации</option>
-                    <option value="published">Опубликована</option>
+                    {statusOptions.map((statusOption) => (
+                        <option key={statusOption.status} value={statusOption.status}>
+                            {statusOption.title}
+                        </option>
+                    ))}
                 </select>
             </div>
 

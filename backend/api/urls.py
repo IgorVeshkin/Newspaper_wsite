@@ -1,6 +1,6 @@
 from rest_framework.routers import DefaultRouter
 
-from .views import ArticleViewSet, ArticleManagementViewSet, AuthorViewSet, CurrentUserView, DashboardGenericViewSet
+from .views import ArticleViewSet, ArticleManagementViewSet, AuthorViewSet, CurrentUserView, DashboardGenericViewSet, ArticleStatusViewSet
 
 from django.urls import path, include
 
@@ -34,6 +34,13 @@ router.register(
     r"authors",
     AuthorViewSet,
     basename="authors"
+)
+
+# Публичный API (Статусы статей)
+router.register(
+    "article-statuses",
+    ArticleStatusViewSet,
+    basename="article-statuses"
 )
 
 # Данные для панели управления (dashboard) только для администратора 
